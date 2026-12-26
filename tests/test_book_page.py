@@ -2,24 +2,11 @@
 /book carries the heading, engagement copy, and Cal.com embed; the
 landing page carries none of it and its CTA points at /book."""
 
-from datetime import datetime
-from pathlib import Path
-
-import jinja2
-
-THEME_TEMPLATES = Path(__file__).parent.parent / "themes" / "town" / "templates"
+from tests.theme_render import FakePage, render
 
 
 def render_theme_template(name: str, **context) -> str:
-    env = jinja2.Environment(loader=jinja2.FileSystemLoader(THEME_TEMPLATES))
-    env.globals.update(
-        site_name=lambda: "zech.sh",
-        theme_url=lambda path: f"/static/town/{path}",
-        now=datetime.now,
-        csp_nonce=lambda: "test-nonce",
-    )
-    env.filters["markdown"] = lambda text: text
-    return env.get_template(name).render(**context)
+    return render("town", name, **context)
 
 
 def test_book_page_has_heading_copy_and_embed():
@@ -62,13 +49,6 @@ def test_book_page_has_call_framing_sections():
     assert 'id="town-banner"' in html
 
 
-class FakePage:
-    slug = "about"
-    title = "About"
-    content = "body"
-    is_published = True
-
-
 def nav_assertions(html: str, book_href: str):
     assert 'href="/work"' not in html
     assert f'class="nav-book" href="{book_href}">Book a call' in html
@@ -90,17 +70,7 @@ def test_town_nav_everywhere():
 
 
 def test_dump_nav_matches_main_site():
-    env = jinja2.Environment(
-        loader=jinja2.FileSystemLoader(THEME_TEMPLATES.parent.parent / "dump" / "templates")
-    )
-    env.globals.update(
-        site_name=lambda: "dump.zech.sh",
-        theme_url=lambda path: f"/static/dump/{path}",
-        static_url=lambda path: f"/static/{path}",
-        now=datetime.now,
-        csp_nonce=lambda: "test-nonce",
-    )
-    html = env.get_template("base.html").render()
+    html = render("dump", "base.html")
     assert 'href="/" class="active">Blog</a>' in html
     assert html.index(">About</a>") < html.index(">Blog</a>") < html.index(">Community</a>")
     assert 'href="/work"' not in html and "zech.sh/work" not in html
