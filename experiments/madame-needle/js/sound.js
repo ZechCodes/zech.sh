@@ -30,6 +30,10 @@ export class Sound {
     for (let line = 0; line < 9; line += 1) this.#noise(line * 0.075, 0.045, 2600, 0.12);
   }
 
+  mutter() {
+    [170, 205, 150].forEach((frequency, i) => this.#tone(frequency, i * 0.09, 0.08, 'triangle', 0.07, frequency * 0.85));
+  }
+
   whisper() {
     this.#noise(0, 1.6, 900, 0.05);
     this.#noise(0.4, 1.4, 1700, 0.035);

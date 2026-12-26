@@ -52,16 +52,17 @@ EXPERIMENTS = (
         slug="madame-needle",
         title="Madame Needle",
         blurb=(
-            "A haunted arcade fortune teller who is also a cactus. Ask her something and out "
-            "comes your fortune. Then the spirits whisper. The spirits are a tiny AI model "
-            "running in your browser tab, so your secrets stay with you."
+            "A haunted arcade fortune teller who is also a cactus. She chats, asks nosy "
+            "questions back and remembers what you told her. Want your fortune? She prints it "
+            "on a card. The spirits are a tiny AI model running in your browser tab, so your "
+            "secrets stay with you."
         ),
         note="35 MB of spirits on the first visit",
         source_url="https://github.com/ZechCodes/madame-needle",
         image="social.png",
         image_alt=(
             "A cactus in a headscarf and gold hoops behind the glass of an arcade cabinet, "
-            "beside a printed fortune card."
+            "beside a chat where she has just printed a fortune card."
         ),
         csp=(
             "default-src 'none'; "

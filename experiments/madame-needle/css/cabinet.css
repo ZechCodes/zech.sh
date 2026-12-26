@@ -1,4 +1,4 @@
-/* The cabinet: layout, lacquer, bulbs, sign, slot, cards. Madame Needle herself is in madame.css. */
+/* The cabinet: layout, lacquer, bulbs, sign, slot, transcript. Madame Needle herself is in madame.css. */
 @font-face { font-family: Rye; src: url(../fonts/rye-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Fell; src: url(../fonts/im-fell-dw-pica-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Fell; src: url(../fonts/im-fell-dw-pica-latin-400-italic.woff2) format("woff2"); font-style: italic; font-display: swap; }
@@ -30,7 +30,7 @@ button:disabled, input:disabled { cursor: default; }
   height: 100dvh;
   min-height: 34rem;
   display: grid;
-  grid-template: "marquee marquee" auto "window panel" auto "window tray" 1fr "plate plate" auto / minmax(0, 1.45fr) minmax(20rem, 1fr);
+  grid-template: "marquee marquee" auto "window tray" minmax(0, 1fr) "window panel" auto "plate plate" auto / minmax(0, 1.45fr) minmax(20rem, 1fr);
   gap: .75rem 1.25rem;
   padding: 0 1.5rem;
   background:
@@ -168,7 +168,7 @@ button:disabled, input:disabled { cursor: default; }
 .sign :focus-visible { outline-color: #0b6b58; }
 
 /* The coin slot */
-.panel { grid-area: panel; padding-top: .5rem; }
+.panel { grid-area: panel; }
 .panel label { display: block; margin: 0 0 .3rem .1rem; font: 1.1rem Rye, serif; color: var(--brass-light); }
 .panel-row { display: flex; gap: .7rem; }
 .panel input {
@@ -206,28 +206,59 @@ button:disabled, input:disabled { cursor: default; }
   100% { opacity: 1; transform: scaleX(.05); }
 }
 
-/* The card tray */
+/* The transcript */
 .tray {
   grid-area: tray;
   position: relative;
   min-height: 0;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scrollbar-color: var(--brass) transparent;
-  padding: 0 1rem 1rem;
+  margin-top: .5rem;
+  overflow: hidden;
   background: linear-gradient(#0d0304, #210809 5rem);
   border: 4px solid #8a5c20;
   border-radius: 8px;
   box-shadow: inset 0 0 24px #000;
 }
-.chute { position: sticky; top: 0; z-index: 1; height: 12px; margin: 0 -1rem; background: linear-gradient(#e0b157, #7d5117); box-shadow: 0 5px 9px rgb(0 0 0 / .8); }
-.tray-empty { padding: 2rem 0; text-align: center; font-style: italic; color: #dcbf95; }
-.cards { list-style: none; }
-.card { display: grid; grid-template-rows: 1fr; animation: feed .9s steps(14) both; }
-.paper {
-  min-height: 0;
-  overflow: hidden;
-  margin-top: 1rem;
+.talk {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--brass) transparent;
+}
+.talk:focus-visible { outline-offset: -3px; }
+.log { display: flex; flex-direction: column; margin-top: auto; }
+.line {
+  max-width: 86%;
+  margin-top: .55rem;
+  padding: .5rem .85rem .55rem;
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+  animation: surface .3s;
+}
+.line:first-child { margin-top: 0; }
+.hers { align-self: flex-start; color: var(--ink); background: var(--cream); border-bottom-left-radius: .15rem; }
+.yours { align-self: flex-end; color: #fff3dc; background: #8b2a2c; border: 1px solid #c8703f; border-bottom-right-radius: .15rem; }
+/* One side taking over from the other. */
+.yours + .line, .line + .yours { margin-top: .95rem; }
+.ghostly { align-self: center; max-width: 92%; padding: .2rem .5rem; text-align: center; font-style: italic; color: var(--ghost); animation-duration: 1.2s; }
+.ghostly-label { display: block; font: 400 .95rem Rye, serif; opacity: .8; }
+.typing { align-self: flex-start; display: flex; gap: .3rem; margin-top: .55rem; padding: .85rem .9rem; background: var(--cream); border-radius: 1rem 1rem 1rem .15rem; }
+.typing i { width: .5rem; height: .5rem; border-radius: 50%; background: #8a5c20; animation: wait .9s infinite alternate; }
+.typing i:nth-child(2) { animation-delay: .3s; }
+.typing i:nth-child(3) { animation-delay: .6s; }
+.jump { position: absolute; left: 50%; bottom: .6rem; translate: -50% 0; min-height: 2.75rem; padding: .3rem 1.1rem; white-space: nowrap; color: #06201c; background: var(--ghost); border: 0; border-radius: 2rem; box-shadow: 0 3px 12px #000; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@keyframes surface { from { opacity: 0; } }
+@keyframes wait { to { opacity: .25; } }
+
+/* A fortune, fed out of the machine */
+.card {
+  align-self: center;
+  width: min(92%, 24rem);
+  max-width: none;
+  margin: 1.1rem 0 .55rem;
   padding: 1rem 1.2rem 1.1rem;
   color: var(--ink);
   background: radial-gradient(circle at 15% 20%, #fff8e4, transparent 60%), #f0dfb8;
@@ -235,25 +266,18 @@ button:disabled, input:disabled { cursor: default; }
   outline: 1px solid #a4502f;
   outline-offset: -7px;
   border-radius: 3px;
-  overflow-wrap: anywhere;
+  box-shadow: 0 0 18px rgb(255 214 130 / .22);
+  animation: feed .9s steps(14);
 }
-.card:nth-child(1) .paper { box-shadow: 0 0 18px rgb(255 214 130 / .22); }
 .card-title { font: 400 1.35rem/1.2 Rye, serif; text-align: center; color: #9b1c20; }
-.card-question { margin: .15rem 0 .55rem; text-align: center; font-style: italic; font-size: 1rem; color: #674a35; }
-.card-question::before { content: "“"; }
-.card-question::after { content: "”"; }
-.card-text { font-size: 1.25rem; line-height: 1.38; }
-.card-whisper { margin-top: .7rem; padding-top: .55rem; border-top: 1px dashed #8a6a42; font-style: italic; color: #1d5a4d; animation: surface 1.2s; }
-.card-whisper-label { display: block; font: 400 .95rem Rye, serif; }
-@keyframes feed { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
-@keyframes surface { from { opacity: 0; } }
+.card-text { margin-top: .4rem; font-size: 1.2rem; line-height: 1.38; }
+@keyframes feed { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
 
-/* A plain card for when it matters. No ornament and no lettering tricks. */
-.card-serious { animation: none; }
-.card-serious .paper { background: #fff; outline: none; border: 0; font-family: system-ui, sans-serif; padding: 1.2rem; }
-.card-serious .card-text { font-size: 1.1rem; line-height: 1.55; }
-.card-links { list-style: none; margin-top: .8rem; }
-.card-links a { display: block; padding: .6rem 0; color: #0a4f8a; font-weight: 600; font-size: 1.05rem; }
+/* Plain, for when it matters. No ornament and no lettering tricks. */
+.plain.line { max-width: none; align-self: stretch; padding: 1.1rem 1.2rem .8rem; background: #fff; border-radius: 4px; font: 1.05rem/1.5 system-ui, sans-serif; animation: none; }
+.plain .help-lines { margin-top: .6rem; }
+.help-lines { list-style: none; }
+.help-lines a { display: block; padding: .5rem 0; color: #0a4f8a; font-weight: 600; }
 
 /* The brass plate along the bottom */
 .plate { grid-area: plate; display: flex; justify-content: center; gap: .5rem 1.6rem; padding-bottom: .5rem; }
@@ -281,12 +305,11 @@ dialog.plain { background: #fff; border: 0; font-family: system-ui, sans-serif; 
 dialog.plain h2 { font: 700 1.3rem system-ui, sans-serif; color: var(--ink); }
 dialog.plain a { color: #0a4f8a; }
 dialog.plain button { margin-top: .6rem; font: 600 1rem system-ui, sans-serif; color: #fff; background: #0a4f8a; border: 0; box-shadow: none; }
-.announcer { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .noscript { position: fixed; inset: auto 0 0; padding: 1rem; text-align: center; background: var(--cream); color: var(--ink); }
 
 @media (max-width: 760px) {
   .cabinet {
-    grid-template: "marquee" auto "window" minmax(0, 1.15fr) "panel" auto "tray" minmax(0, 1fr) "plate" auto / minmax(0, 1fr);
+    grid-template: "marquee" auto "window" minmax(0, 1fr) "tray" minmax(0, 1.5fr) "panel" auto "plate" auto / minmax(0, 1fr);
     gap: .5rem;
     padding: 0 .7rem;
   }
@@ -294,44 +317,43 @@ dialog.plain button { margin-top: .6rem; font: 600 1rem system-ui, sans-serif; c
   .bulbs i { width: 7px; height: 7px; }
   .bulbs i:nth-child(3n) { display: none; }
   .window { border-width: 7px; border-radius: 9rem 9rem .5rem .5rem / 5rem 5rem .5rem .5rem; }
-  .panel { padding-top: 0; }
-  .tray { padding: 0 .7rem .7rem; }
-  .paper { margin-top: .7rem; padding: .85rem 1rem; }
-  .whisper { width: 100%; bottom: 14%; }
+  .tray { margin-top: 0; }
+  .talk { padding: .7rem; }
+  .whisper { width: 100%; bottom: 0; padding: 1rem 2rem; }
   /* Until she wakes there is nothing to type and nothing to read, so the glass gets the room. */
   .cabinet:not(.opened) { grid-template-rows: auto minmax(0, 1fr) 0 0 auto; }
   .cabinet:not(.opened) :is(.panel, .tray) { display: none; }
   .cabinet:not(.opened) .madame { height: 64%; }
-  /* The crisis card should show its phone numbers without scrolling. */
-  .cabinet[data-mood="serious"] { grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 3.6fr) auto; }
-  .card-serious .paper { padding: .8rem .9rem .4rem; }
-  .card-serious .card-text { font-size: 1rem; line-height: 1.45; }
-  .card-links { margin-top: .4rem; }
-  .card-text { font-size: 1.15rem; }
+  /* The crisis lines should show without scrolling. */
+  .cabinet[data-mood="serious"] { grid-template-rows: auto minmax(0, 1fr) minmax(0, 3.6fr) auto auto; }
+  .plain.line { padding: .8rem .9rem .4rem; font-size: 1rem; line-height: 1.4; }
   .plate { flex-wrap: wrap; gap: 0 1rem; padding-bottom: .15rem; }
   .plate button { min-height: 2rem; padding: 0; font-size: clamp(.9rem, 4.2vw, 1.125rem); white-space: nowrap; }
   .sign { padding: .8rem 1rem; }
   .sign h2 { font-size: 1.4rem; }
 }
-/* With an on-screen keyboard open there is only room for her and the slot. */
-@media (max-width: 760px) and (max-height: 520px) {
-  .cabinet.opened { min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto 0 0; }
-  .cabinet.opened .tray { visibility: hidden; }
-}
 
-/* On the smallest phones a serious card needs her space, so the crisis lines show without scrolling. */
+/* On the smallest phones, serious words need her space. */
 @media (max-width: 760px) and (max-height: 640px) {
-  .cabinet[data-mood="serious"] { grid-template-rows: auto 0 auto minmax(0, 1fr) auto; }
-  .cabinet[data-mood="serious"] .window { visibility: hidden; border: 0; }
-  .cabinet.opened[data-mood="serious"] .tray { visibility: visible; }
+  .cabinet.opened[data-mood="serious"] { grid-template-rows: auto 0 minmax(0, 1fr) auto auto; }
+  .cabinet.opened[data-mood="serious"] .window { visibility: hidden; border: 0; }
   .cabinet[data-mood="serious"] .bulbs { display: none; }
-  .card-serious .card-text { line-height: 1.35; }
-  .card-links a { padding: .4rem 0; }
+  .plain.line { line-height: 1.3; }
+  .plain .help-lines { margin-top: .3rem; }
+  .plain .help-lines a { padding: .35rem 0; }
+}
+/* With an on-screen keyboard open there is only room for the talk. */
+@media (max-width: 760px) and (max-height: 520px) {
+  .cabinet.opened { grid-template-rows: auto 0 minmax(0, 1fr) auto auto; }
+  .cabinet.opened .window { visibility: hidden; border: 0; }
 }
 
 /* The cabinet can be taller than a short screen. The plate stays in view, because the help link is on it. */
 @media (max-height: 543px) {
   .cabinet { padding-bottom: 3.25rem; }
+  .cabinet.opened { min-height: 0; }
+  .opened .bulbs, .opened .panel label { display: none; }
+  .opened .marquee h1 { font-size: 1.5rem; }
   .plate { position: fixed; inset: auto 0 0; z-index: 2; padding-bottom: 0; background: #22080a; }
 }
 @media (max-width: 760px) and (max-height: 543px) { .cabinet { padding-bottom: 4.5rem; } }

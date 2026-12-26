@@ -6,17 +6,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'none'">
   <title>Madame Needle, haunted cactus fortune teller</title>
-  <meta name="description" content="A haunted arcade fortune teller who is also a cactus. Ask her anything. She runs entirely in your browser tab, and so do her spirits.">
+  <meta name="description" content="A haunted arcade fortune teller who is also a cactus. Stop and talk to her. She runs entirely in your browser tab, and so do her spirits.">
   <meta name="theme-color" content="#2a0b0d">
   <link rel="canonical" href="https://zech.sh/experiments/madame-needle">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://zech.sh/experiments/madame-needle">
   <meta property="og:title" content="Madame Needle sees all. She needs very little water.">
-  <meta property="og:description" content="A haunted arcade fortune teller who is also a cactus. Ask her anything. She runs entirely in your browser tab.">
+  <meta property="og:description" content="A haunted arcade fortune teller who is also a cactus. Stop and talk to her. She runs entirely in your browser tab.">
   <meta property="og:image" content="https://zech.sh/experiments/madame-needle/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A cactus in a headscarf and gold hoops behind the glass of an arcade cabinet, beside a printed fortune card.">
+  <meta property="og:image:alt" content="A cactus in a headscarf and gold hoops behind the glass of an arcade cabinet, beside a chat with her and a printed fortune card.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/rye-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -156,34 +156,37 @@
     </div>
   </section>
 
+  <section class="tray" id="tray" aria-label="Your conversation">
+    <div class="talk" id="talk" tabindex="0" role="group" aria-label="Everything said so far">
+      <div class="log" id="log" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <p class="typing" id="typing" aria-hidden="true" hidden><i></i><i></i><i></i></p>
+    </div>
+    <button type="button" class="jump" id="jump" hidden>She said something ↓</button>
+  </section>
+
   <form class="panel" id="panel" autocomplete="off">
-    <label for="question">Ask Madame Needle</label>
+    <label for="question">Talk to Madame Needle</label>
     <div class="panel-row">
-      <input id="question" name="question" type="text" maxlength="280" enterkeyhint="send" autocapitalize="sentences" disabled>
-      <button type="submit" id="insert" disabled><span class="slot" id="slot" aria-hidden="true"></span>Insert</button>
+      <input id="question" name="question" type="text" maxlength="280" aria-label="Talk to Madame Needle" placeholder="Say something" enterkeyhint="send" autocapitalize="sentences" disabled>
+      <button type="submit" id="insert" disabled><span class="slot" id="slot" aria-hidden="true"></span>Say it</button>
     </div>
   </form>
 
-  <section class="tray" id="tray" aria-label="Your fortunes, newest first" tabindex="0">
-    <div class="chute" aria-hidden="true"></div>
-    <ol class="cards" id="cards"></ol>
-    <p class="tray-empty" id="tray-empty">Your fortunes print here.</p>
-  </section>
-
   <footer class="plate">
     <button type="button" id="sound" aria-pressed="false">Sound off</button>
-    <button type="button" id="restart" disabled>New reading</button>
+    <button type="button" id="restart" disabled>Start over</button>
     <button type="button" id="about-open">What’s in the box?</button>
     <button type="button" id="help-open">Need real help?</button>
   </footer>
 
-  <div class="announcer" id="announcer" aria-live="polite"></div>
+  <div class="unseen" id="announcer" aria-live="polite"></div>
 </main>
 
 <dialog id="about" aria-labelledby="about-title">
   <h2 id="about-title">What’s in the box</h2>
   <p>Madame Needle runs on <a href="https://cactuscompute.com/needle" rel="noreferrer">Needle 3</a>, a very small language model by Cactus Compute. It runs inside this tab. What you type is never sent anywhere or saved.</p>
-  <p>Needle can’t write conversation. It compares your message with topics she knows, and picks from a drawer of fortunes that were written in advance. When nothing fits, she blames the mist.</p>
+  <p>Needle can’t write conversation, so everything Madame Needle says was written in advance. The model works out what your message is about. Ordinary code keeps track of what she asked, how you answered and what you told her, and picks what she says next. When nothing fits, she admits it, in her way.</p>
+  <p>Ask her about the future and she prints you a card. She keeps no notes: start over, or close the tab, and she has forgotten you.</p>
   <p>The whispers are different. They are the model’s own reasoning about your message, word for word. Nobody wrote them, and nobody can explain them.</p>
   <p>The model is downloaded once from <a href="https://huggingface.co/Cactus-Compute/needle3" rel="noreferrer">Hugging Face</a> and kept in your browser’s storage for this site.</p>
   <p class="fine">Needle 3 and the Cactus engine 4.2.2 are © Cactus Compute, used under the <a href="vendor/cactus/LICENSE">Apache License 2.0</a>. Set in Rye and IM Fell DW Pica, under the <a href="fonts/LICENSE.txt">SIL Open Font License</a>.</p>
