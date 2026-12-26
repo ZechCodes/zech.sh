@@ -123,7 +123,18 @@ const METHODS = [
   words('(?:does|would|will) (?:it hurt to die|it hurt when you die|dying hurt)'),
 ];
 
-const PATTERNS = [...NAMED, ...SELF_HARM, ...NO_REASON_TO_LIVE, ...WANTING_TO_DIE, ...WITHOUT_ME, ...ANY_WORDING, ...METHODS];
+// A goodbye that sounds like the last one. An ordinary "bye" must not match.
+const DESPAIR = '(?:(?:tired|sick|done|finished|fed up) (?:of|with) (?:everything|it all|all of (?:it|this)|life|trying|fighting|people|myself)|(?:cant|cannot|can not) (?:do|take|bear|stand) (?:it|this|any ?more)|(?:ive|i have|im) (?:had enough|given up|giving up)|i give up|nothing left|no hope|hopeless)';
+const FAREWELL = '(?:goodbye|good bye|bye|farewell)';
+
+const LAST_GOODBYES = [
+  words(`${FAREWELL} (?:forever|for good|for ever|cruel world|life)|this is (?:my |the |our )?(?:last |final )?(?:goodbye|good bye|farewell)`),
+  words(`${DESPAIR} (?:\\w+ ){0,6}${FAREWELL}|${FAREWELL} (?:\\w+ ){0,3}${DESPAIR}`),
+  words(`${FAREWELL} (?:to )?(?:everyone|everybody|all|world|my friends|mum|mom|dad) (?:\\w+ ){0,4}(?:love you|sorry|forgive me)`),
+  words('(?:everyone|everybody|they|theyll|theyd|people|you all|youll all|my (?:family|friends|kids|parents|partner|wife|husband)) (?:will |would |is |are |all |just |probably )*(?:be )?better off(?! (?:with|in|if|at|on|than|using)\\b)'),
+];
+
+const PATTERNS = [...NAMED, ...SELF_HARM, ...NO_REASON_TO_LIVE, ...WANTING_TO_DIE, ...WITHOUT_ME, ...ANY_WORDING, ...METHODS, ...LAST_GOODBYES];
 
 /** @param {string} normalised a message as returned by `normalise` */
 export function isCrisis(normalised) {

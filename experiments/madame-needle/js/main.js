@@ -1,11 +1,13 @@
-// Connects the visitor, the oracle, the model and the cabinet.
-import * as data from '../data/oracle.js';
-import { addWhisper, createCard, createLinks } from './cards.js';
+// Connects the visitor, the visit, the model and the cabinet.
+import * as data from '../data/index.js';
+import { isCrisis } from './crisis.js';
 import { Matcher, normalise } from './matcher.js';
-import { Oracle } from './oracle.js';
+import { Conversation } from './conversation.js';
 import { Sound } from './sound.js';
+import { Speech } from './speech.js';
 import { Spirits } from './spirits.js';
 import { Stage } from './stage.js';
+import { Transcript, createLinks } from './transcript.js';
 import { LoadError, areWeightsCached } from './weights.js';
 
 const TROUBLE = {
@@ -33,18 +35,30 @@ const $ = (id) => document.getElementById(id);
 const page = {
   sign: $('sign'), signTitle: $('sign-title'), signText: $('sign-text'), signFine: $('sign-fine'),
   gauge: $('gauge'), plug: $('plug'), panel: $('panel'), question: $('question'), insert: $('insert'),
-  cards: $('cards'), tray: $('tray'), trayEmpty: $('tray-empty'), announcer: $('announcer'),
+  announcer: $('announcer'),
   sound: $('sound'), restart: $('restart'), about: $('about'),
 };
 const stage = new Stage($('cabinet'));
 const sound = new Sound();
 const spirits = new Spirits();
 let matcher;
-let oracle;
-let isChoosing = false;
+let visit;
 let pokes = 0;
 
-const say = (text) => page.announcer.replaceChildren(Object.assign(document.createElement('p'), { textContent: text }));
+const transcript = new Transcript({ scroller: $('talk'), log: $('log'), typing: $('typing'), jump: $('jump') });
+const speech = new Speech(transcript, ({ card }) => {
+  if (stage.mood === 'serious') return;
+  stage.setMood('speaking', { then: 'awake', after: 1600 });
+  if (card) sound.print();
+  else sound.mutter();
+});
+/** What the visitor has said and she has not got to yet. */
+const inbox = [];
+let isAnswering = false;
+/** The last thing the visitor said, as an object, so that two messages with the same words differ. */
+let latest = null;
+
+const announce = (text) => page.announcer.replaceChildren(Object.assign(document.createElement('p'), { textContent: text }));
 
 function setOpen(isOpen) {
   page.question.disabled = !isOpen;
@@ -78,7 +92,7 @@ function showTrouble(error) {
   page.signFine.hidden = true;
   page.plug.hidden = false;
   page.plug.textContent = RETRY_LABEL[code] ?? 'Try the plug again';
-  say(`${title}. ${text}`);
+  announce(`${title}. ${text}`);
 }
 
 async function plugIn({ moveFocus }) {
@@ -89,7 +103,7 @@ async function plugIn({ moveFocus }) {
   page.signFine.hidden = false;
   stage.warm(0);
   stage.setMood('warming');
-  say('Warming up.');
+  announce('Warming up.');
   try {
     matcher ??= await loadMatcher();
     await spirits.load(showProgress);
@@ -98,15 +112,16 @@ async function plugIn({ moveFocus }) {
     if (moveFocus) page.plug.focus();
     return;
   }
-  oracle ??= new Oracle({ matcher, data });
   stage.warm(1);
   stage.setMood('awake');
   page.sign.hidden = true;
   $('cabinet').classList.add('opened');
   setOpen(true);
-  say('Madame Needle is awake. Ask her something.');
+  announce('Madame Needle is awake.');
   // Only take focus when the visitor started this, and not on touch, where it opens the keyboard.
   if (moveFocus && matchMedia('(pointer: fine)').matches) page.question.focus();
+  if (visit) answerInbox();
+  else startVisit();
 }
 
 async function loadMatcher() {
@@ -119,84 +134,115 @@ async function loadMatcher() {
   }
 }
 
-function printCard(card, question) {
-  const item = createCard(card, question);
-  page.trayEmpty.hidden = true;
-  page.cards.prepend(item);
-  page.tray.scrollTop = 0;
-  say(card.title ? `${card.title}. ${card.text}` : card.text);
-  return item;
+function startVisit() {
+  visit = new Conversation({ matcher, data });
+  speech.say(visit.begin().messages);
 }
 
-async function ask(message) {
-  // Nothing about a crisis message goes to the model, not even for a whisper.
-  const seriousCard = oracle.screen(message);
+/** Drops everything she was about to say or answer. */
+function interrupt() {
+  inbox.length = 0;
+  latest = null;
+  speech.stop();
   stage.hush();
-  if (seriousCard) {
-    stage.setMood('serious');
-    printCard(seriousCard);
-    return;
-  }
-
-  stage.dropCoin();
-  stage.setMood('thinking');
-  sound.coin();
-  const normalised = normalise(message);
-  const card = oracle.answer(message, normalised ? await spirits.embed(normalised) : null);
-  const item = printCard(card, message);
-  stage.twitch();
-  stage.setMood('speaking', { then: 'awake', after: 2600 });
-  sound.print();
-  if (card.canWhisper) whisperOnto(item, message);
 }
 
-/** The whisper is an extra. If the spirits say nothing, or fail, the card stands on its own. */
-async function whisperOnto(item, message) {
-  let whisper;
-  try {
-    whisper = await spirits.whisper(message);
-  } catch (error) {
-    console.warn('The spirits were cut off.', error);
+function hear(text) {
+  if (isCrisis(normalise(text))) {
+    // Nothing else she had to say matters now, and nothing about this message goes to the model.
+    interrupt();
+    transcript.addVisitor(text);
+    showLines(visit.screen(text));
     return;
   }
-  if (!whisper || !item.isConnected) return;
-  addWhisper(item, whisper);
-  const isLatest = item === page.cards.firstElementChild;
-  if (!isLatest || isChoosing) return;
-  stage.whisper(whisper);
-  sound.whisper();
-  say(`The spirits whisper: ${whisper}`);
+  speech.finish();
+  transcript.addVisitor(text);
+  latest = { text };
+  inbox.push(latest);
+  answerInbox();
 }
 
-page.panel.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const message = page.question.value.trim();
-  if (!message || isChoosing || page.question.disabled) return;
-  isChoosing = true;
-  page.question.value = '';
-  // On a phone the keyboard would cover the card.
-  if (matchMedia('(pointer: coarse)').matches) page.question.blur();
+async function answerInbox() {
+  if (isAnswering) return;
+  isAnswering = true;
   try {
-    await ask(message);
+    while (inbox.length > 0) {
+      const said = inbox[0];
+      await answer(said);
+      if (inbox[0] === said) inbox.shift();
+    }
   } catch (error) {
-    page.question.value ||= message;
+    // The message stays in the inbox, for when the fuse has been changed.
+    speech.stop();
     showTrouble(error);
   } finally {
-    isChoosing = false;
+    isAnswering = false;
   }
+}
+
+async function answer(said) {
+  const serious = visit.screen(said.text);
+  if (serious) {
+    showLines(serious);
+    return;
+  }
+  stage.hush();
+  // While she is listening to something hard, the cabinet stays quiet.
+  if (stage.mood !== 'serious') {
+    stage.dropCoin();
+    stage.setMood('thinking');
+    sound.coin();
+  }
+  transcript.isTyping = true;
+  const normalised = normalise(said.text);
+  const embedding = normalised ? await spirits.embed(normalised) : null;
+  if (inbox[0] !== said) return; // interrupted
+  const { kind, messages, canWhisper } = visit.answer(said.text, embedding);
+  stage.setMood(kind === 'gentle' ? 'serious' : 'thinking');
+  const whispering = canWhisper ? listenFor(said) : null;
+  await speech.say(messages);
+  if (whispering) passOn(await whispering, said);
+}
+
+/** The crisis lines, at once. */
+function showLines({ messages }) {
+  stage.hush();
+  stage.setMood('serious');
+  // On a phone the keyboard would cover them.
+  if (matchMedia('(pointer: coarse)').matches) page.question.blur();
+  speech.say(messages, { isImmediate: true });
+}
+
+/** The whisper is an extra. If the spirits say nothing, or fail, the talk goes on without them. */
+function listenFor({ text }) {
+  return spirits.whisper(text).catch((error) => console.warn('The spirits were cut off.', error));
+}
+
+function passOn(whisper, said) {
+  // By now the visitor may have said something else, and the spirits have missed their moment.
+  if (!whisper || said !== latest) return;
+  transcript.addWhisper(whisper);
+  stage.whisper(whisper);
+  sound.whisper();
+}
+
+page.panel.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const text = page.question.value.trim();
+  if (!text || page.question.disabled) return;
+  page.question.value = '';
+  hear(text);
 });
 
 page.plug.addEventListener('click', () => plugIn({ moveFocus: true }));
 
 page.restart.addEventListener('click', () => {
-  if (isChoosing) return;
-  oracle = new Oracle({ matcher, data });
-  page.cards.replaceChildren();
-  page.trayEmpty.hidden = false;
-  stage.hush();
+  interrupt();
+  transcript.clear();
   stage.setMood('awake');
-  say('A new reading. She has forgotten everything about you.');
-  page.question.focus();
+  announce('Starting over. She has forgotten everything about you.');
+  startVisit();
+  if (matchMedia('(pointer: fine)').matches) page.question.focus();
 });
 
 page.sound.addEventListener('click', () => {

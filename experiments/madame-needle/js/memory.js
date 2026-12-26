@@ -18,31 +18,63 @@ const NOT_A_THING = new Set('you u it this that these those them him her he she 
 export class Memory {
   #facts = {};
   #avoidPeopleAndPets = false;
+  #hasJustMetPet = false;
 
-  /** Picks up anything worth remembering from a message. Newer facts replace older ones. */
+  /**
+   * Picks up anything worth remembering from a message. Newer facts replace older ones.
+   * @returns {string[]} the slots that changed
+   */
   learn(text) {
     if (hardSubject(text)) {
       this.#avoidPeopleAndPets = true;
       delete this.#facts.pet;
       delete this.#facts.person;
-      return;
+      this.loseTrack();
+      return [];
     }
     const facts = extract(text);
+    // "My cat hates it", and then "his name is Biscuit".
+    const petName = this.#hasJustMetPet && nameOfThem(text);
+    if (petName) facts.pet ??= petName;
     if (this.#avoidPeopleAndPets) {
       delete facts.pet;
       delete facts.person;
     }
     // "my cat did it again" should not replace a pet we already know by name.
     if (this.#facts.pet && facts.pet?.startsWith('your ') && !this.#facts.pet.startsWith('your ')) delete facts.pet;
+    const changed = Object.keys(facts).filter((slot) => facts[slot] !== this.#facts[slot]);
     Object.assign(this.#facts, facts);
+    this.#hasJustMetPet = Boolean(facts.pet?.startsWith('your ')) && text.match(/\bmy\b/gi)?.length === 1;
+    return changed;
   }
 
-  /** @returns {string | null} the finished reply, or null when a slot has nothing to go in it */
-  fill(template) {
+  /** "His name is Tom" is no longer about the pet. */
+  loseTrack() {
+    this.#hasJustMetPet = false;
+  }
+
+  /** Remembers the answer to a question, unless it is about people or pets we no longer mention. */
+  note(facts) {
+    for (const [slot, value] of Object.entries(facts)) {
+      if (!this.#avoidPeopleAndPets || !['pet', 'person'].includes(slot)) this.#facts[slot] = value;
+    }
+  }
+
+  /** @returns {string | undefined} */
+  recall(slot) {
+    return this.#facts[slot];
+  }
+
+  /**
+   * @param {object} [extra] more slots, for this line only
+   * @returns {string | null} the finished reply, or null when a slot has nothing to go in it
+   */
+  fill(template, extra = {}) {
     let complete = true;
+    const known = { ...this.#facts, ...extra };
     const filled = template.replace(/\{(\w+)\}/g, (_, slot) => {
-      if (!Object.hasOwn(this.#facts, slot)) complete = false;
-      return this.#facts[slot] ?? '';
+      if (!known[slot]) complete = false;
+      return known[slot] ?? '';
     });
     return complete ? capitaliseSentences(filled) : null;
   }
@@ -92,8 +124,17 @@ function findName(text, shouting) {
     ?? text.match(new RegExp(`\\bcall me ${NAME}(?=[.!]?$|,)`, 'iu'));
   if (stated) return toName(stated[1]);
   const introduced = text.match(/^(?:hi|hey|hello|hiya|howdy)\b[\w ]{0,10}[,.! ]+i'?m (\p{Lu}\p{Ll}{1,17})[.!]?$/iu);
+  // "It's Dana", and nothing else.
+  const alone = text.match(/^(?:it's|it is|i'm|i am|this is|the name's) (\p{Lu}\p{Ll}{1,17})[.!]?$/iu);
+  if (alone && /^\p{Lu}\p{Ll}+$/u.test(alone[1]) && !shouting) return toName(alone[1]);
   const isCapitalised = introduced && /^\p{Lu}\p{Ll}+$/u.test(introduced[1]);
   return isCapitalised && !shouting ? toName(introduced[1]) : undefined;
+}
+
+/** "His name is Biscuit", and nothing else. */
+function nameOfThem(text) {
+  const named = text.match(new RegExp(`^(?:(?:oh|and|well|yes|yeah)[, ]+)*(?:(?:his|her|its|their) name(?:'s| is)|(?:he|she|it|they)(?:'s| is|'re| are) (?:called|named)) ${NAME}[ .!]*$`, 'iu'));
+  return toName(named?.[1]);
 }
 
 function findPet(text, shouting) {
@@ -130,3 +171,67 @@ function findThing(text, shouting) {
   if (!thing || words.length > 3 || words.some((word) => NOT_A_THING.has(word))) return undefined;
   return shouting ? thing.toLowerCase() : thing;
 }
+
+const ANSWER_LEAD = {
+  name: /^(?:(?:hi|hey|hello|well|oh|um+|uh+|just|yes|sure|ok|okay)[,!.]* )*(?:(?:my name(?:'s| is)|i'?m|i am|it'?s|it is|call me|you can call me|they call me|people call me|everyone calls me|the name'?s|name'?s|the name is) )?(?:just |called )?/i,
+  pet: /^(?:(?:well|oh|um+|uh+|just|yes|yeah|ok)[,!.]* )*(?:(?:(?:his|her|its|their|the) name(?:'s| is)|(?:he|she|it|they|this one)(?:'s|'re| is| are)?(?: called| named)?|it'?s|we call (?:him|her|it|them)|i call (?:him|her|it|them)|called|named) )?(?:just |called |named )?/i,
+  person: /^(?:(?:well|oh|um+|uh+|just|yes|probably|definitely|honestly|always|mostly)[,!.]* )*(?:(?:it'?s|it is|that would be|that'?s|(?:his|her|their) name(?:'s| is)|i'?m angry (?:at|with)|i'?m mad at|at|with) )?(?:definitely |probably |always |just )?/i,
+  place: /^(?:(?:well|oh|um+|uh+|just|yes)[,!.]* )*(?:(?:i'?m|i am|i live|we'?re|we live|it'?s|it is|over|here|right) )*(?:(?:in|from|near|outside|around) )?/i,
+  job: /^(?:(?:well|oh|um+|uh+|just|yes|honestly)[,!.]* )*(?:(?:i'?m|i am|i work as|i'?m working as|work as|i'?ve been|they have me being) )?/i,
+  thing: /^(?:(?:well|oh|um+|uh+|just|yes|honestly|easy|probably|definitely)[,!.]* )*(?:(?:i (?:really |just )?(?:love|adore|like)|it'?s|that would be) )?/i,
+};
+const ANSWER_TAIL = /(?:[\s,]+(?:lol|haha\w*|i guess|please|tbh|though|obviously|of course|for sure|always|actually|honestly|btw|and you|you))+$/i;
+// People she can be told about when she has asked, but would not pick out of a passing remark.
+const MORE_PEOPLE = 'ex|ex-wife|ex-husband|ex-boyfriend|ex-girlfriend|wife|husband|girlfriend|boyfriend|partner|friend|best friend|son|daughter|kids|parents|family|team|client|clients|customers|neighbors|neighbours|coworkers|colleagues|in-laws|sister-in-law|brother-in-law|bank|computer|printer';
+const NOT_AN_ANSWER = new Set('hello hi hey yo hiya howdy lol haha hehe yes yeah yep nope nah thanks thank bye goodbye whatever anything something everything someone anyone guess human person man woman dude girl boy myself yourself himself herself everyone everybody people them him her his hers its it our us none stuff things boredom cactus madame needle none idk dunno wait what which whose your yours mine their theirs could should shall may might must let lets go gone going one two three first some any many much more most other another same than then so well um uh hmm oh wow cool nice great good bad worse worst'.split(' '));
+const NOT_A_PLACE = new Set('outside inside here there home house bed work school everywhere anywhere nowhere somewhere upstairs downstairs far away close near earth online space hell heaven town'.split(' '));
+
+/** Reads a short message as the answer to "what is your name?" and the like. */
+export function answerFor(slot, message) {
+  const text = message.replace(/’/g, "'").replace(/\s+/g, ' ').trim();
+  if (/[?<>{}]/.test(text)) return null;
+  const stated = extract(text)[slot];
+  if (stated && !(slot === 'pet' && stated.startsWith('your '))) return stated;
+  const answer = text.replace(/[^\p{L}\p{N}'\s.,!-]/gu, '').trim()
+    .split(/[.,!]+(?:\s+(?=\S)|$)/).filter(Boolean).slice(0, 2).join(', ')
+    .replace(ANSWER_TAIL, '').replace(ANSWER_LEAD[slot], '').split(',')[0].trim();
+  const words = answer.split(' ');
+  if (!answer || words.length > 4) return null;
+  return ANSWERS[slot]?.(answer, words) ?? null;
+}
+
+const isNameWord = (word) => /^\p{L}[\p{L}'-]{0,17}$/u.test(word)
+  && !NOT_A_NAME.has(word.toLowerCase()) && !NOT_AN_ANSWER.has(word.toLowerCase());
+const titleCase = (words) => words.map((word) => (word === word.toLowerCase() ? word.replace(/^\p{L}/u, (letter) => letter.toUpperCase()) : word)).join(' ');
+
+function shortName(answer, words) {
+  if (words.length <= 2 && words.every(isNameWord) && answer.length > 1) {
+    // "John Smith" is on first-name terms here, and "biscuit" gets a capital.
+    return words.length === 1 ? toName(words[0]) : titleCase(words);
+  }
+  const pair = answer.match(/^(\S+) (?:and|&) (\S+)$/i);
+  return pair && isNameWord(pair[1]) && isNameWord(pair[2]) ? `${toName(pair[1])} and ${toName(pair[2])}` : null;
+}
+
+const ANSWERS = {
+  name: (answer, words) => (/ and /i.test(answer) ? null : shortName(words[0], words.slice(0, 1)) && shortName(answer, words)),
+  pet: shortName,
+  person(answer, words) {
+    const known = answer.match(new RegExp(`^(?:my |the )?(?:\\w+ )?(${PEOPLE}|${MORE_PEOPLE})$`, 'i'));
+    if (known) return `your ${known[1].toLowerCase()}`;
+    return words.length === 1 ? shortName(answer, words) : null;
+  },
+  place(answer, words) {
+    const known = answer.match(new RegExp(`^(${PLACES})\\b`, 'i'));
+    if (known) return titleCase(known[1].toLowerCase().split(' '));
+    return words.length <= 3 && words.every((word) => isNameWord(word) && !NOT_A_PLACE.has(word.toLowerCase())) ? titleCase(words) : null;
+  },
+  job(answer, words) {
+    const listed = answer.match(new RegExp(`^(?:an? )?(${JOBS})$`, 'i'));
+    const worded = answer.match(/^an? ((?:[\p{L}-]+ ){0,2}[\p{L}-]+)$/iu) ?? (words.length === 1 ? answer.match(/^(\p{L}{3,}(?:er|or|ist|ian|eer|man|ant))$/iu) : null);
+    const job = (listed ?? worded)?.[1].toLowerCase();
+    if (!job || job.split(' ').some((word) => NOT_AN_ANSWER.has(word) || NOT_A_NAME.has(word))) return null;
+    return `${/^[aeiou]/.test(job) ? 'an' : 'a'} ${job}`;
+  },
+  thing: (answer, words) => (words.length <= 3 && words.every((word) => /^[\p{L}\p{N}'-]+$/u.test(word) && !NOT_A_THING.has(word.toLowerCase()) && !NOT_AN_ANSWER.has(word.toLowerCase())) ? answer : null),
+};
