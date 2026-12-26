@@ -1,0 +1,8 @@
+{# The site nav, shared by every town page. Set `active_nav` to mark the current one. #}
+{% for name, href, label in [
+  ("about", "/about", "About"),
+  ("blog", "https://dump.zech.sh", "Blog"),
+  ("community", "/community", "Community"),
+] %}
+    <a href="{{ href }}"{% if active_nav == name %} class="active"{% endif %}>{{ label }}</a>
+{% endfor %}
