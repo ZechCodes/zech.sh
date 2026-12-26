@@ -1,0 +1,95 @@
+/* Madame Needle. Her mood is set on .cabinet by js/stage.js. */
+.madame path, .madame circle, .madame ellipse { stroke-linecap: round; stroke-linejoin: round; }
+.trunk { fill: url(#skin); stroke: #143325; stroke-width: 4; }
+.limb { fill: none; stroke: #478a4e; stroke-width: 52; }
+.arm { filter: drop-shadow(0 0 2px #0d251a) drop-shadow(0 3px 2px #0d251a); }
+.rib { fill: none; stroke: #2a6541; stroke-width: 3; opacity: .75; }
+.spine { fill: none; stroke: #f6eccb; stroke-width: 2.5; }
+.bangle { fill: none; stroke: url(#brass); stroke-width: 7; }
+.bud { fill: #ee6a93; stroke: #8f1e46; stroke-width: 2; }
+
+.eyeball { fill: #fdf6e0; }
+.iris { fill: #b9791f; }
+.pupil circle:nth-child(2) { fill: #1c0d08; }
+.pupil .glint { fill: #fff; }
+.pupil { transition: transform .15s ease-out; }
+.lid { fill: #57346b; transition: transform .22s; }
+.lash { fill: none; stroke: #17100f; stroke-width: 4.5; }
+.brow { fill: none; stroke: #17301f; stroke-width: 7; transition: transform .25s; }
+.nose { fill: none; stroke: #245a39; stroke-width: 4; }
+.mole { fill: #1c2c1d; }
+.lips { fill: #c4274f; stroke: #7a1230; stroke-width: 2; }
+.smirk { fill: none; stroke: #6a0f29; stroke-width: 2.5; }
+.mouth { transform-origin: 300px 272px; }
+
+.scarf > path { fill: url(#silk); stroke: #5f1030; stroke-width: 3; }
+.scarf > .scarf-fold { fill: none; opacity: .45; }
+.coins circle { fill: url(#brass); stroke: #704511; stroke-width: 1.5; }
+.earring { transform-origin: 203px 252px; }
+.earring + .earring { transform-origin: 397px 252px; }
+.earring circle { fill: none; stroke: url(#brass); stroke-width: 6; }
+.earring .bead { fill: #e2466f; stroke: #6a0f29; stroke-width: 1.5; }
+.bloom { fill: #ffc4d4; stroke: #c44873; stroke-width: 2; }
+.bloom .pollen { fill: #ffcf4d; stroke: #a86f14; }
+
+.shawl > path { fill: url(#wool); stroke: #6b310f; stroke-width: 3; }
+.shawl > .fringe { fill: none; stroke: #f0c069; stroke-width: 4; }
+.shawl > .shawl-trim { fill: none; stroke: #7c1a2e; stroke-width: 5; }
+.shawl-dots { fill: #1f6b62; }
+.shawl > .beads { fill: none; stroke: #f8edce; stroke-width: 8; stroke-dasharray: .1 12; }
+.shawl > .pendant { fill: #3fc0a4; stroke: #704511; }
+
+.cloth { fill: #35173a; }
+.cloth-trim { fill: none; stroke: #cf9a3c; stroke-width: 6; stroke-dasharray: 2 12; }
+.stand { fill: url(#brass); stroke: #55310d; stroke-width: 3; }
+.ball { fill: url(#orb); stroke: #0d3440; stroke-width: 3; }
+.aura { fill: url(#aura); opacity: .3; transform-origin: 300px 440px; }
+.mist { fill: #eafff5; opacity: .35; }
+.shine { fill: none; stroke: #fff; stroke-width: 8; opacity: .85; }
+
+/* Idle */
+.body { transform-origin: 300px 520px; animation: sway 6s ease-in-out infinite alternate; }
+.arm-left { transform-origin: 236px 352px; animation: hover-left 4.6s ease-in-out infinite alternate; }
+.arm-right { transform-origin: 364px 352px; animation: hover-right 5.4s ease-in-out infinite alternate; }
+.earring { animation: swing 2.9s ease-in-out infinite alternate; }
+.mist path { animation: swirl 7s ease-in-out infinite alternate; }
+.mist path + path { animation-direction: alternate-reverse; }
+.lid { animation: blink 6.4s infinite; }
+@keyframes sway { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
+@keyframes hover-left { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+@keyframes hover-right { from { transform: rotate(2deg); } to { transform: rotate(-3deg); } }
+@keyframes swing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes swirl { from { transform: translate(-14px, 6px); } to { transform: translate(14px, -10px); } }
+@keyframes blink { 0%, 95.5%, 100% { transform: none; } 97%, 98% { transform: translateY(28px); } }
+
+/* A nervous jerk, a few times a minute and whenever a card prints */
+.twitch .body { animation: jerk .45s; }
+.twitch .bloom { animation: rattle .12s 4; transform-origin: 300px 54px; }
+@keyframes jerk { 20% { transform: translate(5px, -3px) rotate(2.4deg); } 45% { transform: translate(-6px, 0) rotate(-2.8deg); } 70% { transform: rotate(1.4deg); } }
+@keyframes rattle { 50% { transform: rotate(7deg); } }
+
+[data-mood="asleep"] .lid, [data-mood="warming"] .lid { animation: none; transform: translateY(28px); }
+[data-mood="serious"] .madame * { animation-play-state: paused; }
+/* She is not quite as unplugged as the sign says. */
+[data-mood="asleep"] .face g:first-of-type .lid { animation: peek 9s 2s infinite backwards; }
+@keyframes peek { 0%, 12%, 24%, 100% { transform: translateY(28px); } 14%, 22% { transform: translateY(6px); } }
+[data-mood="warming"] .aura { opacity: calc(var(--warmth) * .5); }
+
+[data-mood="thinking"] .aura { animation: pulse .55s ease-in-out infinite alternate; }
+[data-mood="thinking"] .mist { opacity: .75; }
+[data-mood="thinking"] .mist path { animation-duration: .8s; }
+[data-mood="thinking"] .body { animation: tremble .16s infinite; }
+[data-mood="thinking"] .earring { animation-duration: .25s; }
+[data-mood="thinking"] .lid { animation: none; transform: translateY(-20px); }
+[data-mood="thinking"] .pupil { transform: translateY(8px) !important; }
+[data-mood="thinking"] .brow { transform: translateY(-9px); }
+@keyframes pulse { from { opacity: .5; transform: scale(.95); } to { opacity: 1; transform: scale(1.3); } }
+@keyframes tremble { 25% { transform: translate(2px, 1px); } 75% { transform: translate(-2px, -1px) rotate(.4deg); } }
+
+[data-mood="speaking"] .aura { opacity: .65; }
+[data-mood="speaking"] .mouth { animation: mutter .28s infinite alternate; }
+[data-mood="speaking"] .brow { transform: translateY(-5px); }
+@keyframes mutter { from { transform: scaleY(.75); } to { transform: scaleY(1.7); } }
+
+[data-mood="serious"] .lid { animation: none; transform: translateY(-9px); }
+[data-mood="serious"] .smirk { opacity: 0; }

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/experiments/madame-needle/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'none'">
+  <title>Madame Needle, haunted cactus fortune teller</title>
+  <meta name="description" content="A haunted arcade fortune teller who is also a cactus. Ask her anything. She runs entirely in your browser tab, and so do her spirits.">
+  <meta name="theme-color" content="#2a0b0d">
+  <link rel="canonical" href="https://zech.sh/experiments/madame-needle">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zech.sh/experiments/madame-needle">
+  <meta property="og:title" content="Madame Needle sees all. She needs very little water.">
+  <meta property="og:description" content="A haunted arcade fortune teller who is also a cactus. Ask her anything. She runs entirely in your browser tab.">
+  <meta property="og:image" content="https://zech.sh/experiments/madame-needle/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A cactus in a headscarf and gold hoops behind the glass of an arcade cabinet, beside a printed fortune card.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/rye-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/cabinet.css">
+  <link rel="stylesheet" href="css/madame.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main class="cabinet" id="cabinet" data-mood="asleep">
+  <header class="marquee">
+    <div class="bulbs" data-bulbs="26" aria-hidden="true"></div>
+    <h1>Madame Needle</h1>
+    <div class="bulbs" data-bulbs="26" aria-hidden="true"></div>
+  </header>
+
+  <section class="window" id="window" aria-label="Behind the glass">
+    <div class="curtains" aria-hidden="true"></div>
+    <svg class="madame" id="madame" viewBox="0 0 600 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Madame Needle, a cactus in a headscarf, a fringed shawl and gold hoop earrings, with her arms raised over a crystal ball">
+      <defs>
+        <linearGradient id="skin" x1="0" x2="1">
+          <stop offset="0" stop-color="#2f6a45"/><stop offset=".35" stop-color="#5fa35a"/>
+          <stop offset=".6" stop-color="#4b8d50"/><stop offset="1" stop-color="#1f4a36"/>
+        </linearGradient>
+        <linearGradient id="silk" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#e2466f"/><stop offset="1" stop-color="#8f1e46"/>
+        </linearGradient>
+        <linearGradient id="wool" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#eaa33a"/><stop offset="1" stop-color="#b5601d"/>
+        </linearGradient>
+        <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffe6a0"/><stop offset=".5" stop-color="#cf9a3c"/><stop offset="1" stop-color="#7d5117"/>
+        </linearGradient>
+        <radialGradient id="orb" cx=".38" cy=".3" r=".8">
+          <stop offset="0" stop-color="#f1fff6"/><stop offset=".25" stop-color="#a5ecd2"/>
+          <stop offset=".65" stop-color="#3b9a95"/><stop offset="1" stop-color="#123f4c"/>
+        </radialGradient>
+        <radialGradient id="aura"><stop offset="0" stop-color="#a9f0d1" stop-opacity=".85"/><stop offset="1" stop-color="#a9f0d1" stop-opacity="0"/></radialGradient>
+        <clipPath id="orb-clip"><circle cx="300" cy="440" r="72"/></clipPath>
+        <clipPath id="eye-left"><ellipse cx="258" cy="212" rx="29" ry="24"/></clipPath>
+        <clipPath id="eye-right"><ellipse cx="342" cy="212" rx="29" ry="24"/></clipPath>
+      </defs>
+
+      <g class="body">
+        <g class="arm arm-left">
+          <path class="limb" d="M236 352 H168 Q124 352 124 306 V214"/>
+          <path class="rib" d="M236 340 H172 Q137 340 137 306 V210 M236 364 H164 Q111 364 111 306 V212"/>
+          <path class="spine" d="M98 250l-11-5M98 292l-12 0M106 332l-10 7M150 244l11-6M150 286l11-2M126 186l-2-12M110 192l-8-10M140 192l8-9M160 376l-3 12M196 377l1 12"/>
+          <path class="bangle" d="M97 268q27 12 54 0M97 279q27 12 54 0"/>
+        </g>
+        <g class="arm arm-right">
+          <path class="limb" d="M364 352 H432 Q476 352 476 306 V196"/>
+          <path class="rib" d="M364 340 H428 Q463 340 463 306 V192 M364 364 H436 Q489 364 489 306 V194"/>
+          <path class="spine" d="M502 232l11-5M502 290l12 0M494 332l10 7M450 226l-11-6M450 286l-11-2M474 168l2-12M490 174l8-10M460 174l-8-9M440 376l3 12M404 377l-1 12"/>
+          <path class="bangle" d="M449 250q27 12 54 0M449 261q27 12 54 0M449 272q27 12 54 0"/>
+          <g class="bud"><circle cx="476" cy="168" r="9"/><circle cx="468" cy="160" r="7"/><circle cx="484" cy="160" r="7"/></g>
+        </g>
+
+        <path class="trunk" d="M206 520 V172 Q206 68 300 68 Q394 68 394 172 V520 Z"/>
+        <path class="rib" d="M236 520 V176 Q238 108 266 80 M268 520 V180 Q270 110 286 74 M332 520 V180 Q330 110 314 74 M364 520 V176 Q362 108 334 80"/>
+        <path class="spine" d="M206 200l-12-6M206 232l-13 0M394 200l12-6M394 232l13 0M252 292l-6 8M348 292l6 8M300 158l0-9M230 270l-9 4M370 270l9 4M282 302l-3 9M320 300l4 9"/>
+
+        <g class="earrings">
+          <g class="earring"><circle cx="203" cy="272" r="20"/><circle class="bead" cx="203" cy="294" r="6"/></g>
+          <g class="earring"><circle cx="397" cy="272" r="20"/><circle class="bead" cx="397" cy="294" r="6"/></g>
+        </g>
+
+        <g class="face">
+          <g clip-path="url(#eye-left)">
+            <ellipse class="eyeball" cx="258" cy="212" rx="29" ry="24"/>
+            <g class="pupil"><circle class="iris" cx="258" cy="216" r="14"/><circle cx="258" cy="216" r="7"/><circle class="glint" cx="263" cy="211" r="3.5"/></g>
+            <rect class="lid" x="226" y="162" width="64" height="48"/>
+          </g>
+          <g clip-path="url(#eye-right)">
+            <ellipse class="eyeball" cx="342" cy="212" rx="29" ry="24"/>
+            <g class="pupil"><circle class="iris" cx="342" cy="216" r="14"/><circle cx="342" cy="216" r="7"/><circle class="glint" cx="347" cy="211" r="3.5"/></g>
+            <rect class="lid" x="310" y="162" width="64" height="48"/>
+          </g>
+          <path class="lash" d="M229 212q29-40 58 0M371 212q-29-40-58 0M232 203l-13-9M240 195l-9-13M250 190l-4-14M368 203l13-9M360 195l9-13M350 190l4-14"/>
+          <path class="brow" d="M224 172q26-26 62-8M376 172q-26-26-62-8"/>
+          <path class="nose" d="M296 236q-8 16 6 17"/>
+          <circle class="mole" cx="341" cy="266" r="3.5"/>
+          <g class="mouth">
+            <path class="lips" d="M272 272q14-11 28-3q14-8 28 3q-12 17-28 17t-28-17z"/>
+            <path class="smirk" d="M270 272q30 9 62-3"/>
+          </g>
+        </g>
+
+        <g class="scarf">
+          <path d="M203 158 Q206 60 300 58 Q394 60 397 158 Q300 116 203 158z"/>
+          <path class="scarf-fold" d="M214 138q30-54 84-62M386 138q-22-46-66-60M240 134q20-34 60-46"/>
+          <path d="M392 142q34-18 40 6q-14 14-38 8q36 6 34 40q-26 2-42-38z"/>
+          <g class="coins"><circle cx="220" cy="156" r="7"/><circle cx="246" cy="146" r="7"/><circle cx="273" cy="140" r="7"/><circle cx="300" cy="138" r="8"/><circle cx="327" cy="140" r="7"/><circle cx="354" cy="146" r="7"/><circle cx="380" cy="156" r="7"/></g>
+        </g>
+        <g class="bloom">
+          <ellipse cx="300" cy="34" rx="10" ry="21"/><ellipse cx="300" cy="34" rx="10" ry="21" transform="rotate(38 300 56)"/><ellipse cx="300" cy="34" rx="10" ry="21" transform="rotate(-38 300 56)"/><ellipse cx="300" cy="34" rx="10" ry="21" transform="rotate(76 300 56)"/><ellipse cx="300" cy="34" rx="10" ry="21" transform="rotate(-76 300 56)"/>
+          <circle class="pollen" cx="300" cy="54" r="9"/>
+        </g>
+
+        <g class="shawl">
+          <path class="fringe" d="M176 398l-6 26M194 410l-5 27M213 421l-4 27M233 431l-3 27M254 440l-2 26M276 447v26M324 447v26M346 440l2 26M367 431l3 27M387 421l4 27M406 410l5 27M424 398l6 26"/>
+          <path d="M200 318 Q176 352 168 398 Q232 440 300 456 Q368 440 432 398 Q424 352 400 318 Q350 350 300 392 Q250 350 200 318z"/>
+          <path class="shawl-trim" d="M176 388q60 38 124 54q64-16 124-54M196 338q50 34 104 76q54-42 104-76"/>
+          <g class="shawl-dots"><circle cx="204" cy="372" r="5"/><circle cx="234" cy="390" r="5"/><circle cx="266" cy="410" r="5"/><circle cx="334" cy="410" r="5"/><circle cx="366" cy="390" r="5"/><circle cx="396" cy="372" r="5"/></g>
+          <path class="beads" d="M226 314q74 58 148 0"/>
+          <path class="pendant" d="M300 342l10 14l-10 16l-10-16z"/>
+        </g>
+      </g>
+
+      <g class="table">
+        <circle class="aura" cx="300" cy="440" r="150"/>
+        <path class="cloth" d="M-1700 520 H-400 Q300 484 1000 520 H2300 V1400 H-1700z"/>
+        <path class="cloth-trim" d="M-1700 528 H-400 Q300 492 1000 528 H2300"/>
+        <path class="stand" d="M246 520q-8-26 14-28h80q22 2 14 28q-54 12-108 0z"/>
+        <circle class="ball" cx="300" cy="440" r="72"/>
+        <g clip-path="url(#orb-clip)" class="mist">
+          <path d="M220 460q40-40 84-6t92-10v70h-176z"/><path d="M212 430q50 26 90 0t96 8v-14q-50-24-92 0t-94-8z"/>
+        </g>
+        <path class="shine" d="M254 408q12-26 38-32"/>
+      </g>
+    </svg>
+    <div class="shade" aria-hidden="true"></div>
+    <p class="whisper" id="whisper" aria-hidden="true"></p>
+    <p class="poke" id="poke" aria-hidden="true"></p>
+    <div class="glare" aria-hidden="true"></div>
+
+    <div class="sign" id="sign">
+      <h2 id="sign-title">Unplugged</h2>
+      <svg class="gauge" id="gauge" viewBox="0 0 200 112" role="progressbar" aria-label="Warming up" aria-valuemin="0" aria-valuemax="100">
+        <path class="gauge-face" d="M8 104a92 92 0 0 1 184 0z"/>
+        <path class="gauge-ticks" d="M24 104H36M43 47l9 9M100 24V36M157 47l-9 9M176 104H164"/>
+        <path class="gauge-needle" d="M96 104L100 30L104 104z"/>
+        <circle cx="100" cy="104" r="9"/>
+      </svg>
+      <p id="sign-text">Madame Needle sleeps when nobody is paying. Plug her in and she will tell you everything.</p>
+      <button type="button" id="plug">Plug her in</button>
+      <p class="fine" id="sign-fine">Her brain is a 35 MB download from Hugging Face. Your browser keeps it for next time.</p>
+    </div>
+  </section>
+
+  <form class="panel" id="panel" autocomplete="off">
+    <label for="question">Ask Madame Needle</label>
+    <div class="panel-row">
+      <input id="question" name="question" type="text" maxlength="280" enterkeyhint="send" autocapitalize="sentences" disabled>
+      <button type="submit" id="insert" disabled><span class="slot" id="slot" aria-hidden="true"></span>Insert</button>
+    </div>
+  </form>
+
+  <section class="tray" id="tray" aria-label="Your fortunes, newest first" tabindex="0">
+    <div class="chute" aria-hidden="true"></div>
+    <ol class="cards" id="cards"></ol>
+    <p class="tray-empty" id="tray-empty">Your fortunes print here.</p>
+  </section>
+
+  <footer class="plate">
+    <button type="button" id="sound" aria-pressed="false">Sound off</button>
+    <button type="button" id="restart" disabled>New reading</button>
+    <button type="button" id="about-open">What’s in the box?</button>
+    <button type="button" id="help-open">Need real help?</button>
+  </footer>
+
+  <div class="announcer" id="announcer" aria-live="polite"></div>
+</main>
+
+<dialog id="about" aria-labelledby="about-title">
+  <h2 id="about-title">What’s in the box</h2>
+  <p>Madame Needle runs on <a href="https://cactuscompute.com/needle" rel="noreferrer">Needle 3</a>, a very small language model by Cactus Compute. It runs inside this tab. What you type is never sent anywhere or saved.</p>
+  <p>Needle can’t write conversation. It compares your message with topics she knows, and picks from a drawer of fortunes that were written in advance. When nothing fits, she blames the mist.</p>
+  <p>The whispers are different. They are the model’s own reasoning about your message, word for word. Nobody wrote them, and nobody can explain them.</p>
+  <p>The model is downloaded once from <a href="https://huggingface.co/Cactus-Compute/needle3" rel="noreferrer">Hugging Face</a> and kept in your browser’s storage for this site.</p>
+  <p class="fine">Needle 3 and the Cactus engine 4.2.2 are © Cactus Compute, used under the <a href="vendor/cactus/LICENSE">Apache License 2.0</a>. Set in Rye and IM Fell DW Pica, under the <a href="fonts/LICENSE.txt">SIL Open Font License</a>.</p>
+  <form method="dialog"><button>Back to the glass</button></form>
+</dialog>
+<dialog class="plain" id="help" aria-labelledby="help-title">
+  <h2 id="help-title">Need real help?</h2>
+  <p>Madame Needle is only a toy. If anyone is in danger right now, call your local emergency number. If not, please talk to someone you trust or to a crisis line.</p>
+  <div id="help-links"></div>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<noscript><p class="noscript">Madame Needle needs JavaScript to see the future. Without it she is only a cactus.</p></noscript>
+</body>
+</html>

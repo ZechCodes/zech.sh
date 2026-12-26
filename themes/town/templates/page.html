@@ -7,9 +7,8 @@
 <header class="site-nav">
   <a class="brand" href="/">zech<b>.</b>sh</a>
   <nav>
-    <a href="/about"{% if page.slug == 'about' %} class="active"{% endif %}>About</a>
-    <a href="https://dump.zech.sh">Blog</a>
-    <a href="/community"{% if page.slug == 'community' %} class="active"{% endif %}>Community</a>
+    {% set active_nav = page.slug %}
+    {% include "_nav_links.html" %}
   </nav>
   <a class="nav-book" href="/book">Book a call</a>
 </header>
