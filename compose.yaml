@@ -12,6 +12,7 @@ services:
       - ./app.yaml:/app/app.yaml
       - ./app.development.yaml:/app/app.development.yaml
       - ./controllers:/app/controllers
+      - ./experiments:/app/experiments
       - ./models:/app/models
       - ./templates:/app/templates
       - ./themes:/app/themes
@@ -32,6 +33,7 @@ services:
       - ./app.yaml:/app/app.yaml
       - ./app.development.yaml:/app/app.development.yaml
       - ./controllers:/app/controllers
+      - ./experiments:/app/experiments
       - ./models:/app/models
       - ./templates:/app/templates
       - ./themes:/app/themes

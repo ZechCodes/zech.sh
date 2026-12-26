@@ -1,0 +1,343 @@
+/* The cabinet: layout, lacquer, bulbs, sign, slot, cards. Madame Needle herself is in madame.css. */
+@font-face { font-family: Rye; src: url(../fonts/rye-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Fell; src: url(../fonts/im-fell-dw-pica-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Fell; src: url(../fonts/im-fell-dw-pica-latin-400-italic.woff2) format("woff2"); font-style: italic; font-display: swap; }
+
+:root {
+  --lacquer: #6d181b;
+  --lacquer-dark: #2a0b0d;
+  --brass: #cf9a3c;
+  --brass-light: #ffe0a0;
+  --cream: #f6e8c8;
+  --ink: #2b1a14;
+  --bulb: #ffd98a;
+  --ghost: #bdf5dc;
+  --warmth: 0;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: #140506; color: var(--cream); font: 1.125rem/1.4 Fell, Georgia, serif; }
+h1, h2, p, ol, ul { margin: 0; padding: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled, input:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--ghost); outline-offset: 3px; }
+
+.cabinet {
+  height: 100dvh;
+  min-height: 34rem;
+  display: grid;
+  grid-template: "marquee marquee" auto "window panel" auto "window tray" 1fr "plate plate" auto / minmax(0, 1.45fr) minmax(20rem, 1fr);
+  gap: .75rem 1.25rem;
+  padding: 0 1.5rem;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 7rem, rgb(0 0 0 / .22) 7rem 7.12rem, rgb(255 190 140 / .07) 7.12rem 7.2rem),
+    linear-gradient(90deg, #3a0d10, var(--lacquer) 18%, #7d2022 50%, var(--lacquer) 82%, #3a0d10);
+}
+
+/* Marquee */
+.marquee {
+  grid-area: marquee;
+  margin: 0 -1.5rem;
+  padding: .35rem 1rem .4rem;
+  text-align: center;
+  background: linear-gradient(#3c0d10, #22080a);
+  border-bottom: 4px solid var(--brass);
+  box-shadow: 0 6px 14px rgb(0 0 0 / .5);
+  z-index: 1;
+}
+.marquee h1 {
+  font: 400 clamp(1.9rem, 5vw, 3.4rem)/1.15 Rye, Georgia, serif;
+  color: #f7c763;
+  text-shadow: 0 2px 0 #8c2a1d, 0 4px 0 #4f1210, 0 0 calc(var(--warmth) * 28px) rgb(255 190 90 / .55);
+}
+.bulbs { display: flex; justify-content: space-between; max-width: 76rem; margin: auto; }
+.bulbs i { width: 9px; height: 9px; border-radius: 50%; background: #5a3a22; box-shadow: inset 0 0 0 1px #2c1a10; }
+.bulbs .lit { background: #fff1c4; box-shadow: 0 0 8px 2px var(--bulb); }
+.bulbs .lit.faulty { animation: flicker 5.3s infinite; }
+.bulbs:last-child .lit.faulty { animation-duration: 7.7s; }
+[data-mood="thinking"] .bulbs .lit { animation: chase .5s infinite alternate; }
+[data-mood="thinking"] .bulbs .lit:nth-child(even) { animation-delay: -.5s; }
+[data-mood="serious"] .bulbs .lit { animation: none; }
+@keyframes flicker { 0%, 61%, 64%, 70%, 73%, 100% { opacity: 1; } 62%, 63%, 71%, 72% { opacity: .15; } }
+@keyframes chase { from { opacity: 1; } to { opacity: .25; } }
+
+/* The window */
+.window {
+  grid-area: window;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 0;
+  border: 10px solid;
+  border-color: #e0b157 #a8752a #7d5117 #c18e38;
+  border-radius: 14rem 14rem .6rem .6rem / 9rem 9rem .6rem .6rem;
+  background: radial-gradient(ellipse at 50% 75%, #2c6a62, #123836 45%, #071817 85%);
+  box-shadow: 0 0 0 5px #38100f, 0 10px 24px rgb(0 0 0 / .5), inset 0 0 60px rgb(0 0 0 / .7);
+}
+.window > * { position: absolute; }
+.curtains {
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / .35), transparent 24%, transparent 76%, rgb(0 0 0 / .35)),
+    repeating-linear-gradient(90deg, #8d2430 0 14px, #6b1722 20px, #4a0e18 30px, #8d2430 40px);
+  mask: radial-gradient(ellipse 36% 78% at 50% 88%, transparent 97%, #000);
+}
+.madame { inset: 3% 0 0; width: 100%; height: 97%; overflow: visible; }
+.shade {
+  inset: 0;
+  pointer-events: none;
+  background: #050d0d;
+  opacity: calc(.66 - var(--warmth) * .66);
+  transition: opacity .5s;
+}
+.glare {
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 12%, rgb(255 255 255 / .09) 13% 21%, transparent 22% 25%, rgb(255 255 255 / .05) 26% 28%, transparent 29%);
+}
+.whisper, .poke {
+  left: 50%;
+  width: min(84%, 34rem);
+  translate: -50% 0;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.whisper {
+  bottom: 27%;
+  padding: 1.6rem 2.6rem;
+  background: radial-gradient(closest-side, rgb(3 24 21 / .9) 35%, rgb(3 24 21 / .7) 65%, transparent);
+  font-style: italic;
+  font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+  color: #eafff5;
+  text-shadow: 0 0 4px #06201c, 0 0 10px #06201c, 0 0 18px #2f9c86, 0 1px 2px #06201c;
+}
+.whisper.drifting { animation: drift 8s ease-out; }
+.poke { top: 9%; font: 1.3rem Rye, serif; color: var(--brass-light); text-shadow: 0 2px 6px #000, 0 0 3px #000; }
+.poke.popping { animation: pop 1.8s; }
+@keyframes drift {
+  0% { opacity: 0; transform: translateY(30px) scale(.94); filter: blur(6px); }
+  12% { opacity: 1; transform: none; filter: blur(0); }
+  72% { opacity: 1; transform: translateY(-12px); filter: blur(0); }
+  100% { opacity: 0; transform: translateY(-90px) scale(1.05); filter: blur(5px); }
+}
+@keyframes pop { 0%, 100% { opacity: 0; transform: translateY(8px); } 12%, 75% { opacity: 1; transform: none; } }
+
+/* The hanging sign */
+.sign {
+  left: 50%;
+  bottom: 1.1rem;
+  translate: -50% 0;
+  width: min(27rem, calc(100% - 2.2rem));
+  max-height: calc(100% - 1.5rem);
+  overflow: auto;
+  padding: 1.1rem 1.4rem 1.2rem;
+  text-align: center;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  outline: 6px solid var(--cream);
+  border-radius: 4px;
+  box-shadow: 0 0 0 8px #a8752a, 0 16px 34px 6px rgb(0 0 0 / .65);
+}
+.sign h2 { font: 400 1.7rem/1.15 Rye, serif; color: #9b1c20; margin-bottom: .4rem; }
+.sign p + button { margin-top: .9rem; }
+.fine { font-size: 1rem; opacity: .85; }
+.sign .fine { margin-top: .7rem; }
+.gauge { display: none; width: 9rem; margin: .2rem auto .3rem; }
+.warming .gauge { display: block; }
+.gauge-face { fill: #fffaf0; stroke: var(--ink); stroke-width: 4; }
+.gauge-ticks { fill: none; stroke: var(--ink); stroke-width: 4; }
+.gauge-needle { fill: #b3211f; transform: rotate(-85deg); transform-origin: 100px 104px; transition: transform .25s; }
+
+.sign button, .panel button, dialog button {
+  min-height: 3rem;
+  padding: .35rem 1.3rem;
+  font: 1.15rem Rye, serif;
+  color: #3a1a08;
+  background: linear-gradient(#ffe3a1, #d9a441 55%, #b57d28);
+  border: 2px solid #55310d;
+  border-radius: 6px;
+  box-shadow: 0 4px 0 #55310d;
+}
+.sign button:active, .panel button:active:enabled, dialog button:active { transform: translateY(3px); box-shadow: 0 1px 0 #55310d; }
+.sign :focus-visible { outline-color: #0b6b58; }
+
+/* The coin slot */
+.panel { grid-area: panel; padding-top: .5rem; }
+.panel label { display: block; margin: 0 0 .3rem .1rem; font: 1.1rem Rye, serif; color: var(--brass-light); }
+.panel-row { display: flex; gap: .7rem; }
+.panel input {
+  flex: 1;
+  min-width: 0;
+  min-height: 3rem;
+  padding: .3rem .9rem;
+  color: var(--ink);
+  background: var(--cream);
+  border: 3px solid var(--brass);
+  border-radius: 6px;
+  box-shadow: inset 0 3px 7px rgb(60 20 0 / .35);
+}
+.panel input:disabled { background: #8f7f66; }
+.panel button { position: relative; padding-left: 2.6rem; }
+.panel button:disabled { filter: saturate(.4) brightness(.65); }
+.slot { position: absolute; left: 1.2rem; top: 20%; width: 7px; height: 60%; border-radius: 4px; background: #1c0c04; box-shadow: 1px 0 0 #fff3cf; }
+.slot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6d3, #e5ad3f 55%, #92601a);
+  border: 2px solid #7a4d12;
+  opacity: 0;
+}
+.taking .slot::before { animation: coin .45s ease-in; }
+@keyframes coin {
+  0% { opacity: 1; transform: translate(-90px, -26px) rotate(-200deg); }
+  65% { opacity: 1; transform: none; }
+  100% { opacity: 1; transform: scaleX(.05); }
+}
+
+/* The card tray */
+.tray {
+  grid-area: tray;
+  position: relative;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--brass) transparent;
+  padding: 0 1rem 1rem;
+  background: linear-gradient(#0d0304, #210809 5rem);
+  border: 4px solid #8a5c20;
+  border-radius: 8px;
+  box-shadow: inset 0 0 24px #000;
+}
+.chute { position: sticky; top: 0; z-index: 1; height: 12px; margin: 0 -1rem; background: linear-gradient(#e0b157, #7d5117); box-shadow: 0 5px 9px rgb(0 0 0 / .8); }
+.tray-empty { padding: 2rem 0; text-align: center; font-style: italic; color: #dcbf95; }
+.cards { list-style: none; }
+.card { display: grid; grid-template-rows: 1fr; animation: feed .9s steps(14) both; }
+.paper {
+  min-height: 0;
+  overflow: hidden;
+  margin-top: 1rem;
+  padding: 1rem 1.2rem 1.1rem;
+  color: var(--ink);
+  background: radial-gradient(circle at 15% 20%, #fff8e4, transparent 60%), #f0dfb8;
+  border: 1px solid #b99a62;
+  outline: 1px solid #a4502f;
+  outline-offset: -7px;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+.card:nth-child(1) .paper { box-shadow: 0 0 18px rgb(255 214 130 / .22); }
+.card-title { font: 400 1.35rem/1.2 Rye, serif; text-align: center; color: #9b1c20; }
+.card-question { margin: .15rem 0 .55rem; text-align: center; font-style: italic; font-size: 1rem; color: #674a35; }
+.card-question::before { content: "“"; }
+.card-question::after { content: "”"; }
+.card-text { font-size: 1.25rem; line-height: 1.38; }
+.card-whisper { margin-top: .7rem; padding-top: .55rem; border-top: 1px dashed #8a6a42; font-style: italic; color: #1d5a4d; animation: surface 1.2s; }
+.card-whisper-label { display: block; font: 400 .95rem Rye, serif; }
+@keyframes feed { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+@keyframes surface { from { opacity: 0; } }
+
+/* A plain card for when it matters. No ornament and no lettering tricks. */
+.card-serious { animation: none; }
+.card-serious .paper { background: #fff; outline: none; border: 0; font-family: system-ui, sans-serif; padding: 1.2rem; }
+.card-serious .card-text { font-size: 1.1rem; line-height: 1.55; }
+.card-links { list-style: none; margin-top: .8rem; }
+.card-links a { display: block; padding: .6rem 0; color: #0a4f8a; font-weight: 600; font-size: 1.05rem; }
+
+/* The brass plate along the bottom */
+.plate { grid-area: plate; display: flex; justify-content: center; gap: .5rem 1.6rem; padding-bottom: .5rem; }
+.plate button { min-height: 2.75rem; padding: 0 .4rem; background: none; border: 0; color: var(--brass-light); text-decoration: underline; text-decoration-color: rgb(255 224 160 / .4); text-underline-offset: .3em; }
+.plate button:hover:enabled { text-decoration-color: currentColor; }
+.plate button:disabled { opacity: .5; }
+
+dialog {
+  width: min(34rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.5rem 1.7rem;
+  color: var(--ink);
+  background: var(--cream);
+  border: 6px solid var(--brass);
+  border-radius: 6px;
+}
+dialog::backdrop { background: rgb(10 2 2 / .75); }
+dialog h2 { font: 400 1.6rem Rye, serif; color: #9b1c20; }
+dialog p { margin: .7rem 0; }
+dialog a { color: #14574a; }
+dialog :focus-visible { outline-color: #0b6b58; }
+/* Like the serious card: no ornament. */
+dialog.plain { background: #fff; border: 0; font-family: system-ui, sans-serif; }
+dialog.plain h2 { font: 700 1.3rem system-ui, sans-serif; color: var(--ink); }
+dialog.plain a { color: #0a4f8a; }
+dialog.plain button { margin-top: .6rem; font: 600 1rem system-ui, sans-serif; color: #fff; background: #0a4f8a; border: 0; box-shadow: none; }
+.announcer { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.noscript { position: fixed; inset: auto 0 0; padding: 1rem; text-align: center; background: var(--cream); color: var(--ink); }
+
+@media (max-width: 760px) {
+  .cabinet {
+    grid-template: "marquee" auto "window" minmax(0, 1.15fr) "panel" auto "tray" minmax(0, 1fr) "plate" auto / minmax(0, 1fr);
+    gap: .5rem;
+    padding: 0 .7rem;
+  }
+  .marquee { margin: 0 -.7rem; }
+  .bulbs i { width: 7px; height: 7px; }
+  .bulbs i:nth-child(3n) { display: none; }
+  .window { border-width: 7px; border-radius: 9rem 9rem .5rem .5rem / 5rem 5rem .5rem .5rem; }
+  .panel { padding-top: 0; }
+  .tray { padding: 0 .7rem .7rem; }
+  .paper { margin-top: .7rem; padding: .85rem 1rem; }
+  .whisper { width: 100%; bottom: 14%; }
+  /* Until she wakes there is nothing to type and nothing to read, so the glass gets the room. */
+  .cabinet:not(.opened) { grid-template-rows: auto minmax(0, 1fr) 0 0 auto; }
+  .cabinet:not(.opened) :is(.panel, .tray) { display: none; }
+  .cabinet:not(.opened) .madame { height: 64%; }
+  /* The crisis card should show its phone numbers without scrolling. */
+  .cabinet[data-mood="serious"] { grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 3.6fr) auto; }
+  .card-serious .paper { padding: .8rem .9rem .4rem; }
+  .card-serious .card-text { font-size: 1rem; line-height: 1.45; }
+  .card-links { margin-top: .4rem; }
+  .card-text { font-size: 1.15rem; }
+  .plate { flex-wrap: wrap; gap: 0 1rem; padding-bottom: .15rem; }
+  .plate button { min-height: 2rem; padding: 0; font-size: clamp(.9rem, 4.2vw, 1.125rem); white-space: nowrap; }
+  .sign { padding: .8rem 1rem; }
+  .sign h2 { font-size: 1.4rem; }
+}
+/* With an on-screen keyboard open there is only room for her and the slot. */
+@media (max-width: 760px) and (max-height: 520px) {
+  .cabinet.opened { min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto 0 0; }
+  .cabinet.opened .tray { visibility: hidden; }
+}
+
+/* On the smallest phones a serious card needs her space, so the crisis lines show without scrolling. */
+@media (max-width: 760px) and (max-height: 640px) {
+  .cabinet[data-mood="serious"] { grid-template-rows: auto 0 auto minmax(0, 1fr) auto; }
+  .cabinet[data-mood="serious"] .window { visibility: hidden; border: 0; }
+  .cabinet.opened[data-mood="serious"] .tray { visibility: visible; }
+  .cabinet[data-mood="serious"] .bulbs { display: none; }
+  .card-serious .card-text { line-height: 1.35; }
+  .card-links a { padding: .4rem 0; }
+}
+
+/* The cabinet can be taller than a short screen. The plate stays in view, because the help link is on it. */
+@media (max-height: 543px) {
+  .cabinet { padding-bottom: 3.25rem; }
+  .plate { position: fixed; inset: auto 0 0; z-index: 2; padding-bottom: 0; background: #22080a; }
+}
+@media (max-width: 760px) and (max-height: 543px) { .cabinet { padding-bottom: 4.5rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .whisper.drifting { opacity: 0; }
+  .poke.popping { opacity: 1; }
+}

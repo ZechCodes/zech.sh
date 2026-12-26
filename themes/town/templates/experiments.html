@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Experiments · Zech Zimmerman{% endblock %}
+{% block body_class %}page{% endblock %}
+
+{% block body %}
+<header class="site-nav">
+  <a class="brand" href="/">zech<b>.</b>sh</a>
+  <nav>
+    {% set active_nav = "experiments" %}
+    {% include "_nav_links.html" %}
+  </nav>
+  <a class="nav-book" href="/book">Book a call</a>
+</header>
+
+<div class="town-banner-wrap"><canvas id="town-banner" aria-hidden="true"></canvas></div>
+
+<section class="page-wrap">
+  <div class="page-eyebrow">experiments</div>
+  <h1 class="page-title">Experiments</h1>
+  <div class="page-content">
+    <p>Small, strange things I built to see if they'd work. Go ahead, touch everything.</p>
+  </div>
+  <div class="experiment-list">
+    {% for experiment in experiments %}
+    <article class="experiment">
+      <a class="experiment-link" href="{{ experiment.url }}">
+        <img src="{{ experiment.url }}/{{ experiment.image }}" alt="{{ experiment.image_alt }}" width="1200" height="630">
+        <h2>{{ experiment.title }} <span class="arr">&rarr;</span></h2>
+      </a>
+      <p>{{ experiment.blurb }}</p>
+      {% if experiment.note or experiment.source_url %}
+      <div class="experiment-note">
+        {% if experiment.note %}<span>{{ experiment.note }}</span>{% endif %}
+        {% if experiment.source_url %}<a href="{{ experiment.source_url }}">Source</a>{% endif %}
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<footer class="site-footer">
+  <span class="foot-brand">zech<b>.</b>sh</span>
+  <span>&copy; {{ now().year }} Zech Zimmerman</span>
+  <span><a href="https://dump.zech.sh">Blog</a> &middot; <a href="https://smarter.dev">Smarter Dev</a> &middot; <a href="https://github.com/ZechCodes">GitHub</a></span>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ theme_url('js/world.js') }}" defer></script>
+{% endblock %}

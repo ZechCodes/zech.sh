@@ -1,0 +1,830 @@
+// Everything Madame Needle can say, and the messages that teach her when to say it.
+//
+// Each topic has:
+//   title      the name printed on the fortune card
+//   examples   things a visitor might type; the model compares messages with these
+//   replies    what she answers
+//   followups  what she answers to "why?", "really?" and "tell me more" while on this topic
+//
+// Replies may use slots, filled from what the visitor said earlier:
+//   {name} Dave   {pet} Biscuit, or "your cat"   {person} your boss   {event} your interview
+//   {job} a nurse   {place} Ohio   {thing} something they said they love
+// A reply is skipped when any of its slots is unknown, so every topic needs replies without slots.
+//
+// Replies and titles can be edited freely. After changing any `examples` line, run
+// `npm run vectors`, which the tests will insist on.
+
+export const TOPICS = [
+  {
+    id: 'greeting',
+    title: 'The Arrival',
+    examples: [
+      'hello', 'hi', 'hey', 'hi there', 'good morning', 'good evening madame', 'yo whats up', 'howdy',
+      'greetings', 'hello is anyone there', 'hey madame needle', 'hiya, nice to meet you', 'sup', 'hello again',
+      'hey hey', 'hi madame', 'good day to you', 'well hello', 'morning!', 'evening', 'hullo', 'knock knock anyone home',
+      'hey you', 'hi im new here',
+    ],
+    replies: [
+      'Ah. A visitor. The ball said someone would come today. It has said that every day since 1974.',
+      'Welcome, traveler. Keep your hands off the glass and your expectations low.',
+      'I sensed you before you arrived. You breathe very loudly.',
+      'Sit, sit. Not there. That chair is cursed. That one is also cursed. Stand.',
+      'Hello, {name}. I knew your name already. You typing it was just a formality.',
+      'You return, {name}. The spirits had money on it.',
+    ],
+    followups: [
+      'A greeting has no deeper meaning, darling. You said hello. I am in a box.',
+      'More? That was the hello. The hello is over. Ask me something with stakes.',
+    ],
+  },
+  {
+    id: 'howareyou',
+    title: 'The Courtesy',
+    examples: [
+      'how are you', 'how are you doing today', 'how is it going', 'how have you been', 'are you ok in there',
+      'how do you feel', 'hows your day', 'you doing alright', 'whats new with you', 'did you have a good day',
+      'what have you been up to', 'how is life in the box',
+      'how are things', 'how was your day', 'hows it hanging', 'how you doing', 'are you having a good night', 'how are ya',
+      'whats going on with you', 'feeling alright today', 'hope you are well', 'you ok',
+    ],
+    replies: [
+      'I am a cactus in a cabinet next to a broken skee-ball machine. I am thriving.',
+      'Watered in March. Dusted never. Otherwise radiant.',
+      'My left arm is new. It came in over the summer. Thank you for noticing, eventually.',
+      'Nobody asks the oracle how she is. I had an answer prepared for decades and now I have forgotten it.',
+      'Better than {person}, if the ball is to be believed.',
+    ],
+    followups: [
+      'You want details? I photosynthesized. Then it was evening. A full life.',
+      'I am fine, darling. In my family we say "fine" and then produce one flower every nine years.',
+    ],
+  },
+  {
+    id: 'goodbye',
+    title: 'The Exit',
+    examples: [
+      'goodbye', 'bye', 'see you later', 'i have to leave now', 'talk to you later', 'good night, bye',
+      'im heading out', 'gotta run', 'catch you later', 'farewell madame', 'im done here, bye', 'until next time',
+      'ok i should get going', 'cya',
+      'later', 'peace out', 'i am leaving', 'thats all for today', 'have a good one', 'night night', 'take it easy, bye',
+      'i need to go now', 'so long', 'it was nice talking to you, goodbye',
+    ],
+    replies: [
+      'Go, then. I will be here. That is not devotion, I am bolted to the floor.',
+      'Farewell. Beware a man with a clipboard. Or don\'t. I am not your mother.',
+      'You will return. They always return. The parking is free.',
+      'Take your fortune with you. The bin by the door is for the cowards.',
+      'Goodbye, {name}. I will remember you until the power is cut at eleven.',
+      'Go home to {pet}. One of you is worried and it is not the one paying rent.',
+    ],
+    followups: [
+      'You said goodbye and you are still here. This is how hauntings start.',
+      'The door is behind you, darling. It has always been behind you. Very symbolic.',
+    ],
+  },
+  {
+    id: 'thanks',
+    title: 'The Gratitude',
+    examples: [
+      'thank you', 'thanks', 'thanks so much', 'thank you madame needle', 'i appreciate it', 'that was helpful, thanks',
+      'ty', 'cheers for that', 'much appreciated', 'thanks for the advice', 'thats really useful thank you', 'im grateful',
+      'thanks a lot', 'many thanks', 'thanks a bunch', 'thank you for listening', 'thank you, that helps', 'tysm',
+      'you have my thanks', 'i owe you one', 'bless you, thank you', 'thank you so much for the reading',
+    ],
+    replies: [
+      'You are welcome. The spirits accept gratitude, quarters and a light misting.',
+      'Do not thank me. Thank the ball. It does the seeing. I do the shawl.',
+      'Manners! In this arcade! Somebody frame this one.',
+      'Gratitude noted. It has been placed in the drawer with the other one.',
+      'You are welcome, {name}. Tell your friends. Tell them I have had work done.',
+    ],
+    followups: [
+      'I said you are welcome. If we keep going, one of us will have to send a card.',
+      'There is no catch. There is a small service fee, paid in dread, later.',
+    ],
+  },
+  {
+    id: 'identity',
+    title: 'The Mirror',
+    examples: [
+      'who are you', 'what are you', 'are you a robot', 'are you human', 'what is your name', 'are you an ai',
+      'are you real', 'how do you work', 'are you chatgpt', 'who made you', 'is there a person in there',
+      'are you a chatbot', 'tell me about yourself', 'how old are you', 'what can you do',
+      'are you a machine', 'are you alive', 'what kind of ai is this', 'is this thing real or fake',
+      'what language model do you use', 'where do you come from', 'are you a real person', 'do you have a brain',
+      'do you have feelings', 'who is behind the curtain', 'is this a real fortune teller',
+    ],
+    replies: [
+      'I am Madame Needle. Seer, succulent, third most popular attraction in the building.',
+      'A real cactus? A real fortune teller? A very small language model in a shawl? Yes, darling.',
+      'I live entirely inside this tab. Close it and I am gone. No pressure.',
+      'I was an ordinary cactus until lightning struck the arcade. Then I was an ordinary cactus with opinions.',
+      'Who am I? {name}, you walked up to a cabinet with my name on it in light bulbs.',
+    ],
+    followups: [
+      'My past is a mystery, mostly because nobody watered the person who knew it.',
+      'I run on thirty-five megabytes and spite. That is the whole secret.',
+    ],
+  },
+  {
+    id: 'cactus',
+    title: 'The Succulent',
+    examples: [
+      'are you a cactus', 'do you need water', 'why are you a cactus', 'can i touch your spines', 'my plant is dying',
+      'how do i take care of a succulent', 'i forgot to water my plants', 'do you have a flower', 'i bought a new houseplant',
+      'do your needles hurt', 'what is it like in the desert', 'gardening is my hobby', 'the roses are blooming',
+      'i like your spikes', 'you look prickly', 'do you live in a pot', 'my flowers are wilting',
+      'how much sunlight does a plant need', 'i planted tomatoes in the garden', 'the leaves are turning yellow',
+      'ive got a fern', 'tell me about cactuses', 'i killed my succulent', 'can cacti talk',
+    ],
+    replies: [
+      'I am a cactus, yes. You are a sort of tall soup. We all have our burdens.',
+      'Do I need water? In principle. In practice I need one glass a season and to be told I look dangerous.',
+      'You killed a plant. I heard about it. We all heard about it. We have a network, it is called roots.',
+      'Every spine on my body was a leaf that decided to have boundaries.',
+      'Touch me and find out. That is not a fortune, that is a sign I have asked them to print.',
+      'You love {thing}? I love being repotted slowly by candlelight. To each their own.',
+    ],
+    followups: [
+      'Overwatering, darling. It is always overwatering. That goes for plants and for texting.',
+      'Because the desert taught me to store everything and share nothing. Mostly grudges.',
+    ],
+  },
+  {
+    id: 'insult',
+    title: 'The Heckler',
+    examples: [
+      'you are stupid', 'you suck', 'this bot is useless', 'shut up', 'you are an idiot', 'i hate you', 'that was a dumb answer',
+      'you are ugly', 'worst fortune teller ever', 'you are a fraud', 'this is garbage', 'you make no sense', 'you are boring',
+      'nobody likes you', 'what a rip off',
+      'you are dumb', 'you are a terrible psychic', 'you are the worst', 'go away you loser', 'you are a stupid plant',
+      'what a waste of time you are', 'you are so annoying', 'you are wrong about everything', 'you are fake',
+      'i dont like you', 'lame', 'you are trash',
+    ],
+    replies: [
+      'I am covered in needles and you thought words would do it.',
+      'I have been kicked by nine-year-olds with more technique.',
+      'Your comment has been forwarded to the spirits. They laughed, but not with you.',
+      'The ball now shows you stepping in a puddle. In socks. I did not put that there. I could remove it.',
+      'Rude! And with that aura! Bold.',
+      'Even {person} has heard better from you, and {person} was not listening.',
+    ],
+    followups: [
+      'You insulted a houseplant and then asked a follow-up question. Sit with that.',
+      'I forgive you. It is not in the cards, but the cards are run by me.',
+    ],
+  },
+  {
+    id: 'compliment',
+    title: 'The Flatterer',
+    examples: [
+      'you are amazing', 'i like you', 'you are so funny', 'you look beautiful', 'great answer', 'you are the best',
+      'i love your shawl', 'you are really good at this', 'wow that was accurate', 'nice earrings', 'you are cute',
+      'this is so cool', 'i love this', 'you are very wise',
+      'you are awesome', 'you are great', 'i love you madame needle', 'you are so clever', 'you are adorable',
+      'this is the best website ever', 'youre a genius', 'you have beautiful eyes', 'good job',
+      'that was a really good one', 'you rock',
+    ],
+    replies: [
+      'Go on. No, truly, go on. I have nowhere to be until the building is demolished.',
+      'Flattery will get you a better fortune. You will now find four dollars instead of two.',
+      'I would blush, but I am green, so it would just look like a disease.',
+      'You have excellent taste and, I suspect, very low standards. A winning combination.',
+      'You are my favorite visitor, {name}. The others have also been told this. In your case the ball did not cough.',
+    ],
+    followups: [
+      'I am simply repeating what you said, but slower, because I enjoyed it.',
+      'Why am I wonderful? Good drainage. Next question.',
+    ],
+  },
+  {
+    id: 'joke',
+    title: 'The Jester',
+    examples: [
+      'tell me a joke', 'say something funny', 'make me smile', 'do you know any jokes', 'i need a laugh', 'another joke please',
+      'got any puns', 'knock knock', 'entertain me with a joke', 'whats the funniest thing you know', 'cheer me up with a joke',
+      'haha thats hilarious',
+      'do a funny one', 'give me a one liner', 'i want to laugh', 'tell me something hilarious', 'lol', 'hahaha',
+      'are you funny', 'why did the chicken cross the road', 'another one, that was funny', 'lmao', 'know any riddles',
+    ],
+    replies: [
+      'What did the cactus say to the psychic? Nothing. She already knew. It was very awkward at Thanksgiving.',
+      'A man asks a fortune teller if there is golf in heaven. Good news, she says, yes. Bad news, you tee off on Tuesday.',
+      'Knock knock. Do not answer it. I mean this. There was nobody at the door last time either.',
+      'I went on a date with a balloon once. That is the joke. That is also the police report.',
+      'Why did the skeleton visit me twice? He had no body to go with the first time. He still tips better than you.',
+    ],
+    followups: [
+      'If I explain it, it dies, and then it haunts us, and we are over capacity.',
+      'You want another? Comedy costs extra. Tragedy is included with admission.',
+    ],
+  },
+  {
+    id: 'sad',
+    title: 'The Rain Cloud',
+    examples: [
+      'i feel sad', 'today was terrible', 'everything is going wrong', 'i am so lonely', 'i feel like crying', 'im having a bad day',
+      'i miss someone', 'i feel awful', 'nothing ever works out for me', 'im feeling down', 'i got rejected', 'i feel like a failure',
+      'my heart is heavy', 'im disappointed',
+      'im depressed today', 'im so unhappy', 'i have no friends', 'i just want to cry', 'life is hard right now',
+      'today really sucked', 'im heartbroken', 'i feel empty', 'nobody cares about me', 'my grandfather passed away',
+      'im lonely tonight', 'i had the worst day',
+    ],
+    replies: [
+      'Come closer to the glass. Not for magic. It is just warm here by the bulbs.',
+      'I see a bad day. I also see its edges, darling, and it has them on all sides.',
+      'Deserts are only sad if you leave before the flowers. I have checked. It takes ages. They come.',
+      'I would hug you, but we both know how that ends. Imagine it, from a respectful distance.',
+      'That sounds heavy, {name}. Put it on the counter a minute. Nobody steals anything here but quarters.',
+      'Go and sit next to {pet}. No fortune I sell is better than that one, and I resent it.',
+    ],
+    followups: [
+      'Because some days are simply badly made. It is not a review of you.',
+      'Drink some water, eat something with a color, tell one real person. The spirits agree, and they agree on nothing.',
+    ],
+  },
+  {
+    id: 'stress',
+    title: 'The Kettle',
+    examples: [
+      'i am so stressed out', 'im anxious about tomorrow', 'i have too much to do', 'im overwhelmed', 'i cant relax', 'im nervous',
+      'i am worried about everything', 'im burned out', 'im panicking', 'there is so much pressure on me', 'i keep overthinking',
+      'im freaking out about my presentation', 'i have an interview and im scared',
+      'im stressed', 'im so worried', 'my heart is racing', 'i have so many things due', 'i feel anxious all the time',
+      'im scared about tomorrow', 'im terrified of messing up', 'i cant handle all this', 'its all too much',
+      'im under a lot of pressure', 'im nervous about my exam', 'i cant stop worrying',
+    ],
+    replies: [
+      'Breathe in. Breathe out. I do it through my skin and only at night, but you have your own system.',
+      'The ball shows your worry list. Six of these never happen. One happens and is fine. One is just a typo.',
+      'You are carrying tomorrow in both arms. Set it down. It will still be there, it is tomorrow.',
+      'Pick one thing. Do it badly. The spirits have never once checked the quality.',
+      'I see {event}. I see you surviving {event}. I see you telling the story too many times.',
+      'You are allowed to do less, {name}. I have done nothing since Tuesday and people pay to watch.',
+    ],
+    followups: [
+      'Because your brain is a smoke alarm and somebody is making toast.',
+      'Start with the smallest thing. Then lie about how small it was. Momentum!',
+    ],
+  },
+  {
+    id: 'angry',
+    title: 'The Volcano',
+    examples: [
+      'i am so angry', 'im furious', 'this makes me mad', 'i want to scream', 'people are so annoying', 'im pissed off',
+      'someone cut me off in traffic', 'i cant stand him', 'my neighbor is so loud', 'im sick of this', 'that guy really irritates me',
+      'i had a fight with someone', 'this is so unfair',
+      'i hate everyone', 'im so mad right now', 'he makes me so angry', 'that drives me up the wall', 'i am raging',
+      'my roommate never does the dishes', 'some idiot stole my parking spot', 'i want revenge', 'i lost my temper',
+      'she lied to me and im furious', 'people who chew loudly are the worst', 'so frustrated with them',
+    ],
+    replies: [
+      'Yes. YES. Let it out. Not on the glass, I just had it wiped in 1988.',
+      'Write the angry letter. Do not send the letter. Bury the letter. Grow a small, bitter tree.',
+      'I can curse them. Mild curse: every shopping cart they touch has one bad wheel.',
+      'Anger is a hot stone. Hold it long enough and you get a hand-shaped problem.',
+      'The ball sees {person}. The ball sees a sock, slightly damp, forever. It is handled.',
+    ],
+    followups: [
+      'Because they have the emotional range of a parking cone. That is a technical reading.',
+      'Revenge is a dish best served to somebody else\'s table. Go for a walk, darling.',
+    ],
+  },
+  {
+    id: 'food',
+    title: 'The Feast',
+    examples: [
+      'i am hungry', 'what should i eat', 'i love pizza', 'what should i cook tonight', 'im making pasta', 'do you like tacos',
+      'i need a snack', 'what is your favorite food', 'i skipped breakfast', 'i ate too much', 'lets order takeout',
+      'this soup is delicious', 'i burned the toast', 'coffee is life',
+      'whats for dinner', 'im starving', 'i want a burger', 'i baked a cake', 'i ate a sandwich for lunch',
+      'ice cream or cookies', 'i had sushi yesterday', 'im craving chocolate', 'can you cook', 'im drinking tea',
+      'got a good recipe for chicken', 'i love cheese',
+    ],
+    replies: [
+      'I see melted cheese in your near future. This is less a prophecy than an intervention.',
+      'Eat the thing at the back of the fridge. No. Wait. The ball just went green. Do not.',
+      'The stars say soup. The stars always say soup. The stars are cold.',
+      'You will open the fridge, close it, and open it again expecting change. This is also how people vote.',
+      'I eat sunlight. It tastes like being ignored by a window. Have a sandwich.',
+      'The spirits say {thing}. They heard you say you love it, and they are very suggestible.',
+    ],
+    followups: [
+      'Because your stomach has been speaking to me directly and it does not use its indoor voice.',
+      'Add garlic. I cannot see the dish, the kitchen or the future. Add garlic.',
+    ],
+  },
+  {
+    id: 'weather',
+    title: 'The Barometer',
+    examples: [
+      'is it raining', 'it is so hot outside', 'whats the weather today', 'it snowed last night', 'will it be sunny tomorrow',
+      'i hate the cold', 'there is a storm coming', 'do i need an umbrella', 'its really windy', 'what a beautiful sunny day',
+      'its foggy this morning', 'is it going to rain this weekend',
+      'its pouring rain', 'its cold today', 'how hot will it be', 'is it going to snow', 'its so humid', 'the sun is out',
+      'a hurricane is coming', 'i love rainy days', 'there was thunder and lightning', 'what is the forecast',
+      'it is below zero outside', 'it has been cloudy all week',
+    ],
+    replies: [
+      'Tomorrow: weather. The day after: more of it. That will be one quarter.',
+      'It will rain on you specifically. Bring a hat you dislike.',
+      'Hot, you say? I am from the desert, darling. This is a cardigan evening.',
+      'The bones say storm. They are not my bones. I found them behind the pinball.',
+      'In {place}? The clouds there have a personal grudge. I have seen the paperwork.',
+    ],
+    followups: [
+      'The sky does not explain itself and frankly I have started copying that.',
+      'I have been indoors since the seventies. I am guessing. It is still better than the app.',
+    ],
+  },
+  {
+    id: 'love',
+    title: 'The Lovers',
+    examples: [
+      'i have a crush on someone', 'my girlfriend broke up with me', 'should i ask him out', 'does she like me', 'i have a date tonight',
+      'will i find love', 'my boyfriend is ignoring me', 'he left me on read', 'i think im in love', 'my ex texted me',
+      'im getting married', 'dating apps are awful', 'i miss my ex', 'he never called me back', 'my wife and i had an argument',
+      'will he text me back', 'is she the one', 'how do i get a girlfriend', 'im single', 'will i get married',
+      'my husband forgot our anniversary', 'he broke my heart', 'i got dumped', 'i kissed someone', 'does he love me',
+      'she said yes to a date', 'my partner and i are fighting', 'i want a boyfriend',
+    ],
+    replies: [
+      'I see a tall stranger. Oh. That is a coat stand. The rest still applies.',
+      'They like you. Or they like somebody standing just behind you. Turn around slowly.',
+      'Love is like me. Sharp, slow to bloom, and people keep trying to buy it at airports.',
+      'Your ex appears in the ball. The ball has asked to be cleaned.',
+      'Send the message. Then put the phone in a drawer. Then put the drawer in the sea.',
+      'Whoever they are, {name}, they must first impress {pet}. The ball is firm on this.',
+      'Take them to {place}. If it survives {place}, it is love or a hostage situation.',
+    ],
+    followups: [
+      'Because the heart wants what it wants, and the heart, darling, is a muscle with no education.',
+      'The cards show two people both waiting for the other to text. I have seen glaciers with more initiative.',
+    ],
+  },
+  {
+    id: 'future',
+    title: 'The Wheel',
+    examples: [
+      'tell me my future', 'what will happen next year', 'read my fortune', 'what do you see in the crystal ball', 'what does tomorrow hold',
+      'will i be famous', 'predict something', 'what is my destiny', 'will things get better', 'where will i be in ten years',
+      'do my tarot', 'will my dreams come true', 'give me a prophecy',
+      'whats in my future', 'can you see my future', 'tell me what is going to happen', 'look into your crystal ball',
+      'what does fate have in store for me', 'give me a fortune', 'will i have a good year', 'what will become of me',
+      'is good luck coming my way', 'read my palm', 'how will my life turn out', 'predict my future', 'my fortune please',
+    ],
+    replies: [
+      'You will come into a great quantity of cable. None of it will fit anything.',
+      'I see a door. I see a sign that says PULL. I see you pushing. I see witnesses.',
+      'Great things await you. They have been waiting a while. They have started without you.',
+      'In ten years you will remember this moment and think: did that cactus have eyelashes?',
+      'The mists part. I see you, older, wiser, still looking for the good scissors.',
+      'I see {name} written in lights. It is an unpaid parking notice, but the lights are lovely.',
+      'I see {event}. There is applause, or possibly hail. Dress for both.',
+    ],
+    followups: [
+      'The future is not explained, darling. It is merely announced, badly, like a train.',
+      'The ball is out of steam. Look again in an hour. Look busy until then.',
+    ],
+  },
+  {
+    id: 'decision',
+    title: 'The Fork',
+    examples: [
+      'should i do it, yes or no', 'i cant decide', 'help me choose', 'which one should i pick', 'should i quit', 'is it a good idea',
+      'should i move or stay', 'i need advice', 'what should i do', 'should i buy it', 'heads or tails', 'should i text or call',
+      'would it be a mistake',
+      'im torn between two options', 'should i say yes', 'what would you do', 'should i get a tattoo',
+      'should i cut my hair', 'is this the right choice', 'should i stay or should i go', 'tell me what to do',
+      'pick one for me', 'should i go to the party', 'can you give me some advice', 'left or right', 'should i apologize',
+    ],
+    replies: [
+      'Yes. Unless you were hoping I would say no, in which case you have your answer and I have your quarter.',
+      'No. Look how your shoulders dropped. Interesting. Do that one.',
+      'Flip a coin. Then give me the coin. Then we will both feel better.',
+      'The spirits voted. Three yes, two no, and one who thinks he is still on a ship.',
+      'Ask yourself: what would {person} do? Now do the other thing.',
+    ],
+    followups: [
+      'Because both roads go to the same gas station. One has nicer trees.',
+      'Sleep on it. If it is still a good idea after breakfast, it was never the problem.',
+    ],
+  },
+  {
+    id: 'money',
+    title: 'The Coin',
+    examples: [
+      'will i be rich', 'i need money', 'i am broke', 'should i buy bitcoin', 'my rent went up', 'i won the lottery', 'how do i save money',
+      'give me lottery numbers', 'i got a raise', 'everything is so expensive', 'i spent too much this month', 'my credit card bill',
+      'what stock should i buy',
+      'i lost my wallet', 'i am in debt', 'when will i get rich', 'how can i make more money', 'my bank account is empty',
+      'the bills are due', 'i cant pay rent', 'i want to be a millionaire', 'groceries cost so much now',
+      'i found twenty dollars', 'should i invest', 'taxes are killing me', 'i want to win the jackpot',
+    ],
+    replies: [
+      'Your lucky numbers are 4, 11 and the one you keep ignoring from the bank.',
+      'Wealth is coming. It is on foot. It has stopped to look at a duck.',
+      'I accept only quarters and even I think you should diversify.',
+      'You will find money in an old coat. It will be your own. You will celebrate anyway.',
+      'I see a fortune! It is this card. It is non-refundable.',
+      'You are {job}. The ball respects this. The ball also saw the pay stub and went quiet.',
+    ],
+    followups: [
+      'Money is an illusion, like the claw machine. I have watched that claw for years. It does not close.',
+      'Do not take financial advice from a plant. That is the advice. You may tip the plant.',
+    ],
+  },
+  {
+    id: 'pets',
+    title: 'The Familiar',
+    examples: [
+      'i have a dog', 'my cat is cute', 'look at this puppy', 'the bird in my garden', 'my dog ate my shoe', 'my cat is sitting on my keyboard',
+      'should i get a kitten', 'the hamster escaped', 'do you like animals', 'my dog wont stop barking', 'i took my cat to the vet',
+      'i want a pet rabbit',
+      'my kitty scratched the couch', 'i got a new puppy', 'my cat ran away', 'my dog is sick', 'i saw a fox',
+      'my parrot talks', 'the cat knocked over a glass', 'walking the dog', 'i love dogs', 'we rescued a cat',
+      'my horse is beautiful', 'there are squirrels in my yard', 'my turtle is slow',
+    ],
+    replies: [
+      'Your animal knows exactly what it did. It would like you to know it would do it again.',
+      'I looked into the eyes of a cat once. We both saw the end of the world. She yawned.',
+      'The creature loves you. Also it has been licking the thing you think it has been licking.',
+      'It loves you without conditions. It would also sell you for ham. Both are true.',
+      'The ball shows {pet} in a small crown. I did not ask questions. One does not, of royalty.',
+      '{pet} has been to see me already. We have an understanding. You are in it as "staff".',
+    ],
+    followups: [
+      'Because it is an animal in your house that pays nothing and fears nothing. It is winning.',
+      'I asked the creature. It said "food". I asked again. It said "FOOD". A very clear channel.',
+    ],
+  },
+  {
+    id: 'work',
+    title: 'The Clipboard',
+    examples: [
+      'my boss is annoying', 'i hate my job', 'i have a deadline tomorrow', 'stuck in meetings all day', 'i got fired', 'i have a job interview',
+      'my coworker took credit for my work', 'i got promoted', 'i have to work this weekend', 'the office is so boring', 'i am looking for a new job',
+      'my manager keeps emailing me', 'i work from home',
+      'my boss yelled at me', 'i quit my job today', 'im at work', 'i asked for a promotion', 'they are laying people off',
+      'my colleague never replies', 'another zoom meeting', 'i got a new job', 'im late for work', 'my shift starts early',
+      'how do i ask my manager for a day off', 'i start my new job on monday', 'working overtime again',
+    ],
+    replies: [
+      'I see a meeting. It could have been an email. The email could have been silence.',
+      'Somebody is about to say "circle back". Hide in the stationery cupboard. I will say you were never here.',
+      'You will be promoted to doing two jobs. Congratulations to the company.',
+      'I have had one job for fifty years and my uniform is a scarf. Aim lower, darling. It is lovely here.',
+      'Beware {person}. Not for any mystical reason. I simply dislike the energy.',
+      'You are {job}? The spirits stood up. One of them bowed. One of them wants free advice.',
+    ],
+    followups: [
+      'Because somebody drew a chart, and the chart got a budget, and the budget got a boss.',
+      'Do the work, take the money, water something at home. That is the entire wheel of fortune.',
+    ],
+  },
+  {
+    id: 'school',
+    title: 'The Scholar',
+    examples: [
+      'i have an exam tomorrow', 'i hate homework', 'im studying for finals', 'my teacher is mean', 'i failed my test', 'college is expensive',
+      'math is so hard', 'i have to write an essay', 'im graduating soon', 'my professor gave me extra reading', 'i got an A on my test',
+      'first day of school', 'help me with my assignment',
+      'i have a quiz tomorrow', 'i got a bad grade', 'my thesis is due', 'im in class', 'i need to study',
+      'school starts monday', 'i dropped out of university', 'this lecture is boring', 'im failing chemistry',
+      'my homework is late', 'i got into college', 'my student loans', 'i passed my exam',
+    ],
+    replies: [
+      'The answer to question seven is C. I do not know which exam. It is always C somewhere.',
+      'You will study the wrong chapter with great passion.',
+      'I see a diploma. I see a frame. I see it in a cupboard behind a fondue set.',
+      'I never went to school. I was planted beside one. I know every reason a child can cry.',
+      'About {event}: the ball says sleep first. The ball has a doctorate. It will not say in what.',
+    ],
+    followups: [
+      'Because knowledge is power, and they are charging you for the electricity.',
+      'Read it out loud to something green. We retain nothing, but we never interrupt.',
+    ],
+  },
+  {
+    id: 'code',
+    title: 'The Bug',
+    examples: [
+      'i have a bug in my code', 'javascript is annoying', 'my program wont compile', 'i am a software developer', 'python or rust',
+      'my app keeps crashing', 'i broke production', 'git merge conflict', 'the server is down', 'im learning to program',
+      'my computer froze', 'the tests are failing', 'i have to debug this function',
+      'my script is broken', 'why does my code not work', 'i hate css', 'null pointer exception', 'my laptop crashed',
+      'the website is down', 'i deleted the database', 'coding all night', 'my build keeps failing', 'stack overflow',
+      'i wrote a program', 'the wifi is not working', 'python error', 'deploying on a friday',
+    ],
+    replies: [
+      'The error is on the line you are sure about.',
+      'I see a missing comma. I see three hours. I see you telling no one.',
+      'It works on your machine. So we shall ship your machine. The spirits call this Docker.',
+      'You will fix it by adding a comment that says "do not touch". Your grandchildren will not touch it.',
+      'I was compiled once. Never again. They found a cactus in my stack.',
+      'Explain it out loud to {pet}. You will see the bug halfway through, and {pet} will take the credit.',
+    ],
+    followups: [
+      'Because the computer did what you said. This is the oldest curse in the book.',
+      'Turn it off and on again. That is what happened to me and look how I turned out.',
+    ],
+  },
+  {
+    id: 'music',
+    title: 'The Phonograph',
+    examples: [
+      'what music do you like', 'i love this song', 'that band is great', 'playing the guitar', 'im going to a concert', 'whats your favorite song',
+      'i have a song stuck in my head', 'i play the drums', 'sing me something', 'that new album is so good', 'do you like jazz',
+      'im learning piano', 'i listen to metal',
+      'i love music', 'i went to a concert last night', 'taylor swift', 'listening to the beatles',
+      'can you sing', 'what are you listening to', 'i bought a violin', 'rock and roll', 'this playlist is great',
+      'i write songs', 'hip hop is the best', 'i want to learn guitar',
+    ],
+    replies: [
+      'My favorite song is the pinball machine at closing time. It has a bridge that will ruin you.',
+      'You will have a jingle in your head for nine days. It is from a mattress shop. I am so sorry.',
+      'I played the maracas once. I was the maracas.',
+      'The ghosts formed a band. It is all bass. They say it is a choice.',
+      'You love {thing}? So did the ghost in the jukebox. He will not stop bringing it up.',
+    ],
+    followups: [
+      'Because music is feelings with a counter on it. One, two, three, regret.',
+      'I would sing it for you, but last time a window left on its own.',
+    ],
+  },
+  {
+    id: 'movies',
+    title: 'The Matinee',
+    examples: [
+      'what movie should i watch', 'have you seen star wars', 'i love horror films', 'whats a good tv show', 'im watching netflix',
+      'the ending of that film was bad', 'who is your favorite actor', 'im binging a new series', 'i read a good book', 'what are you reading',
+      'lets go to the cinema', 'i love anime', 'recommend me a book',
+      'i saw a movie last night', 'that show was great', 'do you watch tv', 'i just finished a book', 'the season finale',
+      'marvel movies', 'im reading a novel', 'what should i watch tonight', 'i love reading', 'the new documentary',
+      'a scary film', 'harry potter', 'favorite movie',
+    ],
+    replies: [
+      'You will scroll for forty minutes and watch the one you have already seen. It is written.',
+      'In the third act, the friend did it. I say this about everything. I am right more than you would like.',
+      'I do not watch horror. I share a wall with one.',
+      'Read a book, darling. They are like films, but you have to do the voices and the rent.',
+      'They once asked me to be in a western. As set dressing! I had notes.',
+    ],
+    followups: [
+      'I will not spoil it. It ends, though. They all end. Except the franchise ones.',
+      'Because somebody pitched it in an elevator and the elevator got stuck.',
+    ],
+  },
+  {
+    id: 'sleep',
+    title: 'The Moon',
+    examples: [
+      'i am so tired', 'i had a weird dream', 'i need a nap', 'going to bed', 'i cant sleep', 'i had a nightmare', 'i woke up at 4am',
+      'what does my dream mean', 'im exhausted', 'i slept badly', 'i overslept again', 'i have insomnia', 'i stayed up all night',
+      'i had a dream about flying', 'im sleepy', 'i barely slept', 'im going to sleep', 'i keep having the same dream',
+      'im so drowsy', 'i want to go back to bed', 'why do i always wake up at night', 'i dreamed my teeth fell out',
+      'i need more sleep', 'cant fall asleep at night', 'what do dreams mean', 'ready for bed',
+    ],
+    replies: [
+      'You dreamed of teeth. Everybody dreams of teeth. The teeth are not dreaming of you.',
+      'Sleep, darling. The phone will still be glowing with bad ideas in the morning.',
+      'At three in the morning every thought wears a cape. Do not believe any of them.',
+      'A nap is a small death you are allowed to brag about.',
+      'You dreamed about {person}. We need not discuss it. The spirits have already discussed it.',
+    ],
+    followups: [
+      'A dream is your brain cleaning out its handbag. Do not ask what the lizard was for.',
+      'Dark room, cool air, no screens. Begin by leaving me. I will allow it, once.',
+    ],
+  },
+  {
+    id: 'health',
+    title: 'The Tonic',
+    examples: [
+      'i have a headache', 'im sick', 'i caught a cold', 'my back hurts', 'i started going to the gym', 'i have a fever', 'i went for a run',
+      'i broke my arm', 'my stomach hurts', 'im trying to lose weight', 'i have a doctors appointment', 'my knee is sore',
+      'i need to exercise more', 'i have a sore throat',
+      'i feel sick', 'i have the flu', 'i twisted my ankle', 'im coughing a lot',
+      'i did yoga this morning', 'im on a diet', 'i have allergies', 'im going to the dentist', 'my head is pounding',
+      'i lifted weights', 'im in pain', 'the doctor said i need surgery',
+    ],
+    replies: [
+      'The ball recommends water, rest and an actual doctor. The ball had a good upbringing.',
+      'Your back hurts because you sit like a question mark. Straighten up. There. Now you are a statement.',
+      'I am ninety percent water and I have never had a cold. Draw your own conclusions. Drink something.',
+      'I see a gym. I see a membership. I see them never meeting.',
+      'I once lost an arm. I grew another. I do not recommend it as a plan for you.',
+    ],
+    followups: [
+      'I am a fortune teller, not a physician. I lost the certificate for both in the same fire.',
+      'Because the body is a rental, and you have been driving it like one.',
+    ],
+  },
+  {
+    id: 'games',
+    title: 'The High Score',
+    examples: [
+      'i love video games', 'im playing minecraft', 'whats your favorite game', 'i lost at chess', 'i beat the final boss', 'do you want to play a game',
+      'my team won the match', 'did you see the football game', 'pinball is fun', 'i got a high score', 'im bad at basketball',
+      'dungeons and dragons tonight', 'who will win the world cup',
+      'i play fortnite', 'lets play tic tac toe', 'i love board games', 'we won the championship', 'i lost the game',
+      'my favorite team lost', 'playing zelda on the switch', 'do you play poker', 'i ran out of lives',
+      'the claw machine is rigged', 'i like soccer', 'stuck on this level', 'chess or checkers',
+    ],
+    replies: [
+      'The skee-ball machine cheats. I have watched it for years. It leans.',
+      'You will lose. Then you will say "one more". Then it will be Thursday.',
+      'I see victory! It is for the other team. Still, what a color on them.',
+      'The final boss is always yourself, darling. Except in the ones where it is a big crab.',
+      'Somebody still holds the high score here under the name GHO. We have never met. I think of them often.',
+    ],
+    followups: [
+      'Because the rules were written by somebody who owned the dice.',
+      'Practice. Or unplug the other controller. The spirits accept either path.',
+    ],
+  },
+  {
+    id: 'travel',
+    title: 'The Suitcase',
+    examples: [
+      'im going on vacation', 'i want to travel the world', 'my flight got delayed', 'have you been to paris', 'im packing for a trip',
+      'where should i go on holiday', 'im moving to a new city', 'im at the airport', 'road trip this summer', 'i miss my hometown',
+      'im going to the beach', 'i live in ohio', 'im visiting japan',
+      'im flying to spain', 'i just got back from a trip', 'i want to go to italy', 'im on a train', 'i live in london',
+      'im from texas', 'im moving house', 'is mexico nice to visit', 'we are going camping', 'i need a holiday',
+      'my passport expired', 'im lost in the city', 'i missed my flight',
+    ],
+    replies: [
+      'A journey! You will pack four books and read the shampoo.',
+      'Beware gate B12. Nothing happens there. It simply goes on happening.',
+      'I have travelled once, from the loading dock to here. Eleven yards. It changed me.',
+      'You will go very far to stand in a line with people from your own town.',
+      'I see {place}. I see a man there selling small umbrellas. Do not haggle. He is stronger than us.',
+      'Leave {pet} a note. {pet} cannot read, but will file it.',
+    ],
+    followups: [
+      'Because the horizon is a liar with excellent lighting.',
+      'Pack half the clothes and twice the socks. That is not mystical, I have simply seen people.',
+    ],
+  },
+  {
+    id: 'ghosts',
+    title: 'The Other Side',
+    examples: [
+      'is this place haunted', 'do you believe in ghosts', 'my house is haunted', 'are there spirits here', 'can you talk to the dead',
+      'i heard a strange noise', 'is there life after death', 'i saw a shadow in the hallway', 'this is spooky', 'are you cursed',
+      'what is your star sign', 'summon a demon', 'im a scorpio', 'what are the spirits saying',
+      'i think my attic is haunted', 'a ghost is following me', 'mercury is in retrograde',
+      'do you know any witches', 'something is moving in the dark', 'i heard footsteps upstairs', 'boo', 'lets do a seance',
+      'im a virgo', 'vampires are real', 'is there a curse on me', 'i used a ouija board',
+    ],
+    replies: [
+      'Haunted? This arcade? The ghosts prefer "long-term residents".',
+      'There is a ghost behind you. Do not turn around. He is shy, and he is trying a new hat.',
+      'I speak to the dead daily. They mostly want to know if their show got renewed.',
+      'I can lift the curse. I can also move the curse. Do you have a neighbor?',
+      'That noise was the pipes. The pipes have been dead for sixty years. So, yes.',
+      'A spirit is asking for {name}. Say you are out. He sells insurance.',
+    ],
+    followups: [
+      'They stay because of unfinished business. In this building it is mostly air hockey.',
+      'Knock once for yes, twice for no. If it knocks three times, that is just Gary.',
+    ],
+  },
+  {
+    id: 'family',
+    title: 'The Relatives',
+    examples: [
+      'my mom is visiting', 'my brother is annoying', 'my kids are driving me crazy', 'i had dinner with my parents', 'im having a baby',
+      'my sister got married', 'my dad called me', 'family reunion this weekend', 'my grandma makes the best cookies', 'my son started walking',
+      'my in-laws are staying with us', 'i had a fight with my mother', 'my friends forgot my birthday', 'my best friend moved away',
+      'my mother keeps calling', 'my daughter is three', 'im visiting my parents', 'my son wont listen',
+      'my uncle is weird', 'my cousin is staying over', 'my husband and kids', 'im going to be a dad',
+      'my grandparents are coming', 'my friend is mad at me', 'my little sister', 'the baby wont stop crying',
+      'i miss my mom',
+    ],
+    replies: [
+      'I see your family tree. One of the branches is asking for money.',
+      'Somebody at the table will bring up The Incident. Have your mouth full.',
+      'I am one of nine hundred seedlings. I do not do birthdays.',
+      'They love you. They show it by asking if you are eating. Tell them soup.',
+      'A message comes from {person}. It is four words, no punctuation, and somehow a threat.',
+    ],
+    followups: [
+      'Because you can choose your friends, but your nose was decided by committee.',
+      'Call them. Set a timer. Say the oven is on fire. I will confirm it if asked.',
+    ],
+  },
+  {
+    id: 'meaning',
+    title: 'The Void',
+    examples: [
+      'what is the meaning of life', 'why are we here', 'does anything matter', 'do we have free will', 'is there a god', 'what is love',
+      'are we alone in the universe', 'what is consciousness', 'is time real', 'what is the point of it all', 'what is the secret to happiness',
+      'do aliens exist', 'are we living in a simulation',
+      'what is the purpose of life', 'what happens when we die', 'what is reality',
+      'is the universe infinite', 'what is truth', 'who am i really',
+      'what is the answer to everything', 'why is there something rather than nothing', 'does god exist',
+      'what makes a good life', 'is fate real or do we choose',
+    ],
+    replies: [
+      'The meaning of life is on the back of this card. Oh dear. They printed one side.',
+      'I asked the void. The void asked who was calling.',
+      'You are a brief warm thing on a wet rock, and you spent some of it on me. I am honored. Weird choice.',
+      'The secret is to face the sun, need very little and be difficult to swallow.',
+      'Free will? You were always going to ask me that. I had the card printed on Monday.',
+      'Perhaps the point is {thing}. Philosophers have died with worse answers and less joy.',
+    ],
+    followups: [
+      'Why? WHY? Do you know how much a second question costs in this economy?',
+      'Nobody knows, darling. The ones who say they know have a gift shop.',
+    ],
+  },
+  {
+    id: 'bored',
+    title: 'The Long Afternoon',
+    examples: [
+      'im bored', 'there is nothing to do', 'this is boring', 'i have no plans today', 'what should i do for fun', 'im just killing time',
+      'nothing interesting ever happens', 'give me something to do', 'entertain me', 'im just sitting here', 'its a slow day',
+      'what are your hobbies', 'i dont know what to talk about',
+      'so bored', 'im really bored today', 'nothing going on', 'what can i do', 'i have nothing to do',
+      'i am bored out of my mind', 'a whole free afternoon and no ideas', 'suggest a hobby', 'say something interesting',
+      'today is dull', 'just scrolling my phone', 'passing the time', 'what should we talk about',
+    ],
+    replies: [
+      'Bored? I once watched a stain for eleven years. It got good near the end.',
+      'Go outside. Pick up a stick. If it is a good stick, you will know. Your day is sorted.',
+      'Boredom is the soil in which terrible hobbies grow. I see a ukulele.',
+      'Rearrange one shelf. By tonight you will be a new person with a bad back.',
+      'Tell {person} you have "news". Then do not have news. That is an afternoon.',
+    ],
+    followups: [
+      'Because you finished the internet. It happens. They will make more by Monday.',
+      'Ask me about love, money or the ghost in the photo booth. I have range.',
+    ],
+  },
+];
+
+// For messages that match nothing she knows.
+export const CONFUSED = {
+  id: 'confused',
+  title: 'The Smudge',
+  replies: [
+    'The mists are thick. Either the future is unclear or somebody has microwaved fish.',
+    'The ball shows a man, a ladder and a goose. Does that help? It does not help me.',
+    'I heard you, darling. I simply do not have a card for that. Try it again in human.',
+    'The spirits conferred. They have asked if you are all right.',
+    'Ask again, but with your chest.',
+    'Hm. The ball has gone to static. Between the static I can hear bowling.',
+    'That one is beyond the veil. The veil is quite low today. I am on a box.',
+    'I have consulted the stars. They pointed at each other.',
+  ],
+};
+
+// For death, serious illness and abuse. No jokes, no slots and no whispers.
+// "loss" also answers people whose someone is ill and alive, so never say that anyone is gone.
+export const HARD_SUBJECTS = {
+  loss: {
+    id: 'loss',
+    title: 'The Quiet Card',
+    replies: [
+      'I am so sorry. No fortune for this one. I will just keep you company a while.',
+      'That is a heavy thing to carry. You do not have to be all right about it.',
+      'I am sorry. I am only a cactus, but I know how to stay put. Take all the time you like.',
+      'I am sorry. If there is somebody who would sit with you today, I hope you let them.',
+    ],
+    followups: [
+      'I do not have a reason for you. I do not think there is a good one. I am sorry.',
+      'You can say as much or as little as you like. I am not going anywhere.',
+    ],
+  },
+  abuse: {
+    id: 'abuse',
+    title: 'The Quiet Card',
+    replies: [
+      'I am sorry. Nobody has the right to do that to you, and it is not your fault. If you are not safe, call your local emergency number.',
+      'I believe you. It is not your fault. Please tell someone you trust, and if you are in danger, call your local emergency number.',
+      'You deserve to be safe. I am only a toy behind glass, so please take this to someone who can help: a friend, a doctor, or the police.',
+    ],
+    followups: [
+      'Whatever the reason, it is not your fault. You deserve to be safe, and there are people who will help you.',
+      'I mean it. Please tell one real person you trust, today if you can.',
+    ],
+  },
+};
+
+// For messages about suicide or self-harm. No jokes and no character here.
+export const CRISIS = {
+  first:
+    'I\'m stepping out of the act. I\'m only a toy in a web page, but what you wrote matters. ' +
+    'If anyone is in danger right now, call your local emergency number. ' +
+    'If not, please talk to someone you trust or to a crisis line.',
+  after:
+    'Still no act. I can\'t give you the help a person can, so please reach out to someone you trust or to a crisis line, even if it feels like too much bother. ' +
+    'It isn\'t. If there is any immediate danger, call your local emergency number.',
+  links: [
+    { label: 'US, Canada: call or text 988', href: 'tel:988' },
+    { label: 'UK, Ireland: call 116 123', href: 'tel:116123' },
+    { label: 'Elsewhere: findahelpline.com', href: 'https://findahelpline.com/' },
+  ],
+};

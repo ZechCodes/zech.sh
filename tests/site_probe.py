@@ -71,7 +71,7 @@ async def main():
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="https://zech.sh") as client:
         for path in {paths!r}:
-            response = await client.get(path, headers={{"accept": "text/html"}})
+            response = await client.get(path, headers={headers!r})
             print("RESPONSE " + json.dumps({{
                 "status": response.status_code,
                 "headers": dict(response.headers),
@@ -109,7 +109,9 @@ def local_production_config(database: Path) -> dict:
     return config
 
 
-def probe(workdir: Path, paths: list[str]) -> list[Reply]:
+def probe(
+    workdir: Path, paths: list[str], headers: dict[str, str] | None = None
+) -> list[Reply]:
     """Request ``paths`` in order from one freshly built app."""
     config = workdir / "app.probe.yaml"
     settings = local_production_config(workdir / "probe.db")
@@ -120,6 +122,7 @@ def probe(workdir: Path, paths: list[str]) -> list[Reply]:
         config=str(config),
         database_url=settings["db"]["url"],
         paths=paths,
+        headers={"accept": "text/html", **(headers or {})},
     )
     proc = subprocess.run(
         [sys.executable, "-c", script], capture_output=True, text=True, cwd=ROOT, timeout=180

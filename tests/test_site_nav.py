@@ -10,11 +10,13 @@ TOWN_LINKS = [
     ("/about", "About"),
     ("https://dump.zech.sh", "Blog"),
     ("/community", "Community"),
+    ("/experiments", "Experiments"),
 ]
 BLOG_LINKS = [
     ("https://zech.sh/about", "About"),
     ("/", "Blog"),
     ("https://zech.sh/community", "Community"),
+    ("https://zech.sh/experiments", "Experiments"),
 ]
 TOWN_PAGES = ["index.html", "book.html", "page.html", "error.html", "error-404.html", "error-500.html"]
 

@@ -17,7 +17,16 @@ def without_nonce(policy: str) -> str:
 
 
 @pytest.mark.parametrize(
-    ("path", "status"), [("/", 200), ("/book", 200), ("/book/", 200), ("/no-such-page", 404)]
+    ("path", "status"),
+    [
+        ("/", 200),
+        ("/book", 200),
+        ("/book/", 200),
+        ("/experiments", 200),
+        ("/experiments/", 200),
+        ("/no-such-page", 404),
+        ("/experiments/no-such-experiment", 404),
+    ],
 )
 def test_page_is_sent_with_the_site_policy(replies, path, status):
     assert replies[path].status == status
@@ -26,5 +35,13 @@ def test_page_is_sent_with_the_site_policy(replies, path, status):
 
 @pytest.fixture(scope="module")
 def replies(tmp_path_factory):
-    paths = ["/", "/book", "/book/", "/no-such-page"]
+    paths = [
+        "/",
+        "/book",
+        "/book/",
+        "/experiments",
+        "/experiments/",
+        "/no-such-page",
+        "/experiments/no-such-experiment",
+    ]
     return dict(zip(paths, probe(tmp_path_factory.mktemp("policy"), paths), strict=True))

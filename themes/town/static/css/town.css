@@ -315,16 +315,21 @@ main {
     font-size: 0.8rem;
     padding: 5px 11px;
   }
+}
+@media (max-width: 600px) {
+  /* brand and book button on the first row, links on their own row below */
   .hud {
-    grid-template-columns: auto 1fr;
-  } /* clock hidden, brand left, full nav right */
+    grid-template-columns: 1fr auto;
+  }
   .hud-nav {
-    justify-self: end;
+    order: 1;
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }
 @media (max-width: 480px) {
   .hud-nav {
-    gap: 11px;
+    gap: clamp(11px, 5vw, 22px);
   }
   .hud-nav a {
     font-size: 0.82rem;
@@ -400,9 +405,13 @@ body.page {
 @media (max-width: 600px) {
   .site-nav {
     flex-wrap: wrap;
+    row-gap: 12px;
   }
+  /* links on their own row, below the brand and book button */
   .site-nav nav {
-    gap: 14px;
+    order: 1;
+    flex-basis: 100%;
+    gap: clamp(11px, 5vw, 22px);
   }
   .site-nav nav a {
     font-size: 0.82rem;
@@ -669,6 +678,55 @@ body.page {
 .empty-note {
   color: #8a857b;
   padding: 3rem 0;
+}
+
+/* experiments index */
+.experiment-list {
+  display: grid;
+  gap: 3.4rem;
+  margin-top: 2.4rem;
+}
+.experiment-link {
+  display: block;
+  text-decoration: none;
+}
+.experiment-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(244, 239, 231, 0.14);
+  border-radius: 10px;
+  transition: border-color 0.25s;
+}
+.experiment-link:hover img {
+  border-color: var(--ember);
+}
+.experiment h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  color: var(--cream);
+  margin-top: 1.3rem;
+  transition: color 0.25s;
+}
+.experiment-link:hover h2 {
+  color: var(--ember);
+}
+.experiment p {
+  color: #aaa49a;
+  line-height: 1.6;
+  margin-top: 0.6rem;
+}
+.experiment-note {
+  display: flex;
+  gap: 1.4rem;
+  font-size: 0.85rem;
+  color: #8a857b;
+  margin-top: 0.8rem;
+}
+.experiment-note a {
+  color: var(--ember);
 }
 
 /* footer */

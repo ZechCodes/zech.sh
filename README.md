@@ -37,6 +37,7 @@ themes/                  One folder per theme: theme.yaml, templates/, static/
   dump/                  The blog.
   scan/                  Search + chat UI.
   fusion/                Shared design system (fonts, tokens, effects) used by scan.
+experiments/             The list of experiments, and each one's built files
 migrations/              Alembic migrations
 k8s/                     Kubernetes manifests (deployment, ingress, redirects, HPA)
 scripts/                 Small operational CLIs for the aichat feature
@@ -47,12 +48,31 @@ docs/                    Design notes (e.g. the research agent)
 ### Custom controllers
 
 - `redirects` — `/discord` short link and the root `/favicon.ico`
+- `experiments` — the `/experiments` index and the static pages it links to
 - `health` — liveness/readiness probe
 - `admin_*` — admin screens (post import, integrations, usage, API keys)
 - `scan`, `scan_api` — the search relay and its research API
 - `aichat` — the AI chat client, device pairing, and websocket
 - plus the research/agent modules (`research_agent`, `deep_research_agent`,
   `chat_agent`, `brave_search`, `llm`, `domain_throttle`, ...)
+
+### Experiments
+
+`EXPERIMENTS` in `experiments/__init__.py` both lists an experiment on
+`/experiments` and serves it at `/experiments/<slug>`. Each one brings its own
+Content Security Policy, which is sent with its files only. To add one, copy its
+built files in with the script below and add its entry to the list.
+
+To update an experiment, point the script at a clean checkout of its source,
+then commit the result:
+
+```bash
+scripts/update_experiment.sh madame-needle ../madame-needle
+```
+
+It builds the source, replaces `experiments/<slug>/`, and records the commit in
+`experiments/<slug>.commit`. Don't edit the built files here. If the experiment's
+policy changed, change its entry too; a test compares the two.
 
 ### The town engine
 
