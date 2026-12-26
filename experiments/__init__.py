@@ -57,6 +57,7 @@ EXPERIMENTS = (
             "running in your browser tab, so your secrets stay with you."
         ),
         note="35 MB of spirits on the first visit",
+        source_url="https://github.com/ZechCodes/madame-needle",
         image="social.png",
         image_alt=(
             "A cactus in a headscarf and gold hoops behind the glass of an arcade cabinet, "
