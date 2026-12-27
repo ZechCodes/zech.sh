@@ -13,25 +13,32 @@ function describe([name, description, argument, meaning], kind) {
 }
 
 /**
- * @param {string} id a key of BLANKS
+ * @param {string} id a key of `blanks`
  * @param {string} message exactly what the visitor typed
  * @param {(message: string, tool: object) => Promise<object | null>} call asks Needle to call the
  *   tool, and gives the arguments it chose
+ * @param {object} [blanks] what `id` is a key of, if there are more than the everyday ones
  * @returns {Promise<{value: string | null, tries: number}>}
  */
-export async function fillBlank(id, message, call) {
-  const { tool, retry, kind } = BLANKS[id];
-  const first = check(id, await call(message, describe(tool, kind)), message, tool[2]);
+export async function fillBlank(id, message, call, blanks = BLANKS) {
+  const { fact, tool, retry, kind } = blanks[id];
+  const first = check(id, await call(message, describe(tool, kind)), message, tool[2], fact);
   if (first || !retry) return { value: first, tries: 1 };
-  return { value: check(id, await call(message, describe(retry)), message, retry[2]), tries: 2 };
+  return { value: check(id, await call(message, describe(retry)), message, retry[2], fact), tries: 2 };
 }
 
 /** Not fit to be repeated cheerfully. */
-const UNFIT = /\b(?:kill\w*|murder\w*|rap(?:e|ed|ing|ist)|suicid\w*|di(?:e|ed|es)|dying|dead|death|funeral|blood\w*|hurt\w*|cancer|sick|ill|hospital|surgery|fired|divorc\w*|cry\w*|abus\w*|drugs?|cocaine|heroin|porn\w*|sex\w*|naked|nudes?|fuck\w*|shit\w*|cunt\w*|bitch\w*|cock|dick|penis|vagina|ass|asshole|nazi\w*|hitler|bomb\w*|shoot\w*|guns?|weapons?|slut\w*|whore\w*|fag\w*|nigg\w*|retard\w*)\b/i;
+const UNFIT = /\b(?:laid off|sacked|redundan\w*|evict\w*|kill\w*|murder\w*|rap(?:e|ed|ing|ist)|suicid\w*|di(?:e|ed|es)|dying|dead|death|funeral|blood\w*|hurt\w*|cancer|sick|ill|hospital|surgery|fired|divorc\w*|cry\w*|abus\w*|drugs?|cocaine|heroin|porn\w*|sex\w*|naked|nudes?|fuck\w*|shit\w*|cunt\w*|bitch\w*|cock|dick|penis|vagina|ass|asshole|nazi\w*|hitler|bomb\w*|shoot\w*|guns?|weapons?|slut\w*|whore\w*|fag\w*|nigg\w*|retard\w*)\b/i;
 /** Said back, these would sound like mockery, or like nothing at all. */
 const EMPTY_WORDS = /^(?:hi|hiya|heya|hey|hello|howdy|sup|greetings|morning|evening|um|uh|oh|well|yo|bye|thanks|fine|good|great|ok|okay|bad|stuff|things|many things|everything|anything|something|whatever|lots|loads|many|much|all|some|one|normal|usual|the usual|same|cool|nice|yes|no|nope|nah|maybe|nothing|none|help|fortune|my fortune|secret|a secret|customer|a customer|bored|lol|haha|here|there|home|work|school|bed|outside|inside|today|tonight|tomorrow|yesterday|now|weekend|(?:mon|tues|wednes|thurs|fri|satur|sun)day|user|everyone|everybody|someone|somebody|anyone|anybody|nobody|people|guess|darling|madame|needle|madame needle)$/i;
 /** How somebody is, and nobody's name: "im tired". */
 const MOODS = /^(?:tired|sleepy|exhausted|hungry|thirsty|starving|sad|happy|angry|mad|annoyed|upset|cold|hot|lost|confused|stressed|anxious|nervous|scared|afraid|worried|excited|curious|lonely|alone|single|married|taken|drunk|high|broke|poor|busy|free|late|early|new|old|young|ready|done|waiting|working|looking|browsing|visiting|killing time|human|sorry|sure|serious|kidding|joking|alive|awake|better|worse|weird|normal|shy|stuck|down|low|glad|grumpy|hungover|pregnant|anonymous|private)$/i;
+/** Said to anybody, so there is nothing of theirs in it: "merry christmas" is not from Merry. */
+const WISHES = /\b(?:have an? )?(?:very )?(?:merry|happy|good|seasons) (?:christmas|xmas|new years?(?: eve| day)?|holidays?|hanukkah|chanukah|kwanzaa|diwali|eid|easter|birthday|greetings|morning|afternoon|evening|day)\b/g;
+/** When, and not what or where. */
+const MONTH = /^(?:(?:early|mid|late|last|next|this) )?(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)$/i;
+/** The months that people are named after. */
+const NAMESAKE = /^(?:jan|april|may|june?|august)$/i;
 /** With one of these left in it, it is a sentence, and would read oddly on its own. */
 const SENTENCE = /\b(?:i|im|its|wont|doesnt|keeps|ive|id|me|you|we|us|he|she|they|them|him|is|are|was|were|am|be|did|does|do|has|have|had|got|get|went|made|said|told|will|would|can|could|cant|dont|didnt|not|never|when|if|what|who|how|why|that|this|it|because|which)\b|'(?:m|d|ve|ll|re)\b|n't\b/i;
 const DOING = /^(?:give|go|going|do|doing|make|making|take|taking|see|study|studying|work|working|start|starting|finish|meet|move|run|write|play|visit|buy|leave|sing|speak|stand|help|pick|drive|fly|clean|cook)\b/i;
@@ -44,9 +51,8 @@ const RELATION = /^(?:ex|boss|manager|supervisor|coworker|colleague|teacher|prof
 const WORKER = /(?:er|or|ist|ian|eer|ant|man|woman|nurse|chef|cook|vet|pilot|student|artist|clerk|nanny|coach|judge|guard|priest|poet|smith|wright)$/i;
 
 /** @returns {string | null} the value as it reads in the middle of a sentence, or null if it will not do */
-export function check(id, given, message, argument = BLANKS[id].tool[2]) {
+export function check(id, given, message, argument = BLANKS[id].tool[2], fact = BLANKS[id]?.fact) {
   if (!given || /[<>{}\[\]\\/@#*_=|~^]|https?:/.test(message)) return null;
-  const { fact } = BLANKS[id];
   const isShouted = message.length > 8 && message === message.toUpperCase();
   const typed = (value) => {
     if (typeof value !== 'string' || !wasTyped(value, message) || !isFit(value)) return null;
@@ -55,7 +61,9 @@ export function check(id, given, message, argument = BLANKS[id].tool[2]) {
   const value = typed(given[argument]);
   if (id === 'pet') return petName(value, given.kind, message) ?? petKind(typed(given.kind ?? given.animal));
   if (id === 'petName') return petName(value, null, message);
-  if (!value) return null;
+  if (!value || !wasTyped(value, normalise(message).replace(WISHES, ' '))) return null;
+  const isWhoSomebodyIs = fact === 'name' || ['plantName', 'person', 'who'].includes(id);
+  if (MONTH.test(value) && !(isWhoSomebodyIs && NAMESAKE.test(value))) return null;
   if (fact === 'name' || id === 'plantName') return introduced(value);
   if (id === 'person' || id === 'who') return person(value);
   if (id === 'place' || id === 'destination') return place(value);

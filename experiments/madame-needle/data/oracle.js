@@ -25,6 +25,7 @@ export const TOPICS = [
   {
     id: 'greeting',
     title: 'The Arrival',
+    greets: true,
     examples: [
       'good evening to you', 'afternoon', 'good morning madame',
       'morning everyone', 'hiya darling', 'anyone in there',
@@ -32,6 +33,7 @@ export const TOPICS = [
       'greetings', 'hello is anyone there', 'hey madame needle', 'hiya, nice to meet you', 'sup', 'hello again',
       'hey hey', 'hi madame', 'good day to you', 'well hello', 'morning!', 'evening', 'hullo', 'knock knock anyone home',
       'hey you', 'hi im new here',
+      'merry christmas', 'merry xmas', 'happy christmas', 'merry christmas to you', 'happy new year', 'happy new year to you', 'happy holidays', 'happy hanukkah', 'season\'s greetings',
     ],
     replies: [
       'Hello! You are the first today. There was a pigeon, but he only wanted change.',
@@ -244,6 +246,7 @@ export const TOPICS = [
     id: 'joke',
     title: 'The Jester',
     examples: [
+      'go on, make me laugh', 'try to make me laugh', 'you make me laugh', 'know any good ones',
       'tell me a joke', 'say something funny', 'make me smile', 'do you know any jokes', 'i need a laugh', 'another joke please',
       'got any puns', 'knock knock', 'entertain me with a joke', 'whats the funniest thing you know', 'cheer me up with a joke',
       'haha thats hilarious',

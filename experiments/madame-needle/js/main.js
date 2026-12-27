@@ -1,9 +1,10 @@
 // Connects the visitor, the visit, the model and the cabinet.
-import * as data from '../data/index.js';
+import { CRISIS, PONDERING } from '../data/index.js';
 import { fillBlank } from './blanks.js';
 import { isCrisis } from './crisis.js';
 import { Matcher, normalise } from './matcher.js';
 import { Conversation } from './conversation.js';
+import { seasonAt } from './season.js';
 import { Sound } from './sound.js';
 import { Speech } from './speech.js';
 import { Spirits } from './spirits.js';
@@ -32,6 +33,8 @@ const TROUBLE = {
 const RETRY_LABEL = { engine: 'Change the fuse' };
 const POKES = ['Ow.', 'That is glass, darling.', 'You are poking a cactus. Think about that.', 'The needles go outward for a reason.'];
 
+const season = seasonAt(new Date(), location.search);
+
 const $ = (id) => document.getElementById(id);
 const page = {
   sign: $('sign'), signTitle: $('sign-title'), signText: $('sign-text'), signFine: $('sign-fine'),
@@ -40,9 +43,12 @@ const page = {
   sound: $('sound'), restart: $('restart'), about: $('about'),
 };
 const stage = new Stage($('cabinet'));
+const decorations = season.decorate($('cabinet'));
 const sound = new Sound();
 const spirits = new Spirits();
 let matcher;
+/** What she can say on this visit. */
+let talk;
 let visit;
 let pokes = 0;
 let ponderings = 0;
@@ -51,8 +57,12 @@ const transcript = new Transcript({ scroller: $('talk'), log: $('log'), typing: 
 const speech = new Speech(transcript, ({ card }) => {
   if (stage.mood === 'serious') return;
   stage.setMood('speaking', { then: 'awake', after: 1600 });
-  if (card) sound.print();
-  else sound.mutter();
+  if (card) {
+    sound.print();
+    decorations.celebrate();
+  } else {
+    sound.mutter();
+  }
 });
 /** What the visitor has said and she has not got to yet. */
 const inbox = [];
@@ -128,7 +138,7 @@ async function plugIn({ moveFocus }) {
 
 async function loadMatcher() {
   try {
-    const response = await fetch(new URL('../data/matcher.json', import.meta.url));
+    const response = await fetch(season.matcher);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return new Matcher(await response.json());
   } catch (error) {
@@ -137,7 +147,8 @@ async function loadMatcher() {
 }
 
 function startVisit() {
-  visit = new Conversation({ matcher, data });
+  talk = season.talk(new Date());
+  visit = new Conversation({ matcher, ...talk });
   speech.say(visit.begin().messages);
 }
 
@@ -211,9 +222,9 @@ async function answer(said) {
 
 /** Has Needle read something out of the message. That takes a moment, so say what she is doing. */
 async function fill(blank, text) {
-  transcript.explainWait(data.PONDERING[ponderings % data.PONDERING.length]);
+  transcript.explainWait(PONDERING[ponderings % PONDERING.length]);
   ponderings += 1;
-  const { value } = await fillBlank(blank, text, (message, tool) => spirits.fill(message, tool));
+  const { value } = await fillBlank(blank, text, (message, tool) => spirits.fill(message, tool), talk.data.BLANKS);
   return value;
 }
 
@@ -267,7 +278,7 @@ page.sound.addEventListener('click', () => {
 $('about-open').addEventListener('click', () => page.about.showModal());
 
 // The crisis check cannot catch everything, so the same lines are always one press away.
-$('help-links').append(createLinks(data.CRISIS.links));
+$('help-links').append(createLinks(CRISIS.links));
 $('help-open').addEventListener('click', () => $('help').showModal());
 
 $('madame').addEventListener('click', () => {

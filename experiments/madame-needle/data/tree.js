@@ -15,7 +15,7 @@
 //               fills   the blank to fill from the answer: the name of a tool in blanks.js
 //               says    what she says to it. A line with {it} or a fact is skipped if that is missing.
 //               then    the node it leads to
-//               card    prints a fortune
+//               card    prints a fortune: `true`, or the topic whose cards to print
 //   other     for an answer she is not sure of. These touch on the question, and have to sound like
 //             an answer whichever branch was meant.
 //   mine      her own answer, for "what about you?"
@@ -27,6 +27,7 @@
 //             the first few turns, or for later than a given turn.
 //   offer     "ok" and "go on" count as a yes
 //   spooky    about ghosts, so not for somebody who has mentioned a death
+//   festive   belongs to a season (see seasons/), so not for them either
 //
 // Everyone can also say yes, no, "I don't know", "why?", "you?" or change the subject at any node.
 // Those shared examples are in moves.js, and what she says to them in small-talk.js.
@@ -59,7 +60,7 @@ export const TREE = [
       },
       {
         id: 'tells', fills: 'name', then: 'reason',
-        hears: 'priya | Beth | sam | Grace | im Ivan | im Hope | im Wendy | im Bill | im Omar | im Rosie | im Leo | im Ned | im Ruth | im Daisy | im Hugo | im Ava | im Seb | im Iris | im Max | im Nell | im Joe | im Violet | im Cleo | im Bob | im Ana | im Faith | im Jo | im Jess and you? | im Kemal | im Yusuf | im Mei | tony | im jess | danny here | chloe | Ibrahim | mike | Yuki | its Robert | Freya | carlos | im rachel | Dmitri | lily rose | my name is Alex | im Laura | Kevin | call me Ace | people call me Red | it is Hannah | the names Oscar | Nadia | im Peter nice to meet you | hi, Maria | Tom | most people say Bex | they call me Big Dave | Jean-Luc | just J | Priya, and you? | call me sir Percival | im Zoe haha | you can call me captain | hello, my name is Ingrid | hi there, im Owen from Bristol | hey, my names Malik and im 30 | good evening, i am Clara and i live in Ghent | hello madame, i am Stefan',
+        hears: 'priya | Beth | sam | Grace | im Ivan | im Hope | im Wendy | im Bill | im Omar | im Rosie | im Leo | im Ned | im Ruth | im Daisy | im Hugo | im Ava | im Seb | im Iris | im Max | im Nell | im Joe | im Violet | im Cleo | im Bob | im Ana | im Faith | im Jo | im Jess and you? | im Kemal | im Yusuf | im Mei | tony | im jess | danny here | chloe | Ibrahim | mike | Yuki | its Robert | Freya | carlos | im rachel | Dmitri | lily rose | my name is Alex | im Laura | Kevin | call me Ace | people call me Red | it is Hannah | the names Oscar | Nadia | im Peter nice to meet you | im Merry | my names Merry | im Joy | im Noel, hello | im Holly | hi, Maria | Tom | most people say Bex | they call me Big Dave | Jean-Luc | just J | Priya, and you? | call me sir Percival | im Zoe haha | you can call me captain | hello, my name is Ingrid | hi there, im Owen from Bristol | hey, my names Malik and im 30 | good evening, i am Clara and i live in Ghent | hello madame, i am Stefan',
         says: [
           '{name}. I was going to guess that. I was going to guess it second.',
           '{name}! Good strong name. It would look well on a trophy, or a summons.',

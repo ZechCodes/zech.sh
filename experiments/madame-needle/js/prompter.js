@@ -9,6 +9,8 @@ const ASK_AGAIN = 0.75;
 const RIPE_AFTER = 4;
 const RECALL_GAP = 5;
 const RECALL_CHANCE = 0.6;
+// In season, how often she picks one of the season's questions when she could ask anything.
+const FESTIVE_CHANCE = 0.4;
 // Not raised with somebody who has mentioned a death, an illness, abuse or a crisis.
 const TENDER_TOPICS = new Set(['pets', 'family', 'love', 'ghosts', 'meaning', 'joke', 'sleep', 'health']);
 // Subjects on which old stories can wait.
@@ -87,7 +89,9 @@ export class Prompter {
       ...(isTerse ? [general.filter(({ branches }) => branches.some(({ id }) => id === 'yes'))] : []),
       general,
     ].find((questions) => questions.length > 0);
-    return pool ? this.#ask(this.#choose(pool)) : null;
+    if (!pool) return null;
+    const festive = pool.filter((question) => question.festive);
+    return this.#ask(this.#choose(festive.length > 0 && this.#random() < FESTIVE_CHANCE ? festive : pool));
   }
 
   /** Asks a particular question, if it still makes sense. */
@@ -100,9 +104,9 @@ export class Prompter {
     return this.#tree.find((question) => question.id === id && this.#isAskable(question));
   }
 
-  #isAskable({ id, ask, learns, unless, spooky, topic, early, after = 0 }) {
+  #isAskable({ id, ask, learns, unless, spooky, festive, topic, early, after = 0 }) {
     if (this.#asked.has(id) || this.#turn < after || (early && this.#turn > 3)) return false;
-    if (this.#isTender && (spooky || TENDER_TOPICS.has(topic))) return false;
+    if (this.#isTender && (spooky || festive || TENDER_TOPICS.has(topic))) return false;
     if (unless && this.#memory.recall(unless)) return false;
     // They told her, but not in words she could keep.
     if (learns && this.#learnedOn.has(learns) && !this.#memory.recall(learns)) return false;
