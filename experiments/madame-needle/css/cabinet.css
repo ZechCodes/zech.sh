@@ -244,10 +244,11 @@ button:disabled, input:disabled { cursor: default; }
 .yours + .line, .line + .yours { margin-top: .95rem; }
 .ghostly { align-self: center; max-width: 92%; padding: .2rem .5rem; text-align: center; font-style: italic; color: var(--ghost); animation-duration: 1.2s; }
 .ghostly-label { display: block; font: 400 .95rem Rye, serif; opacity: .8; }
-.typing { align-self: flex-start; display: flex; gap: .3rem; margin-top: .55rem; padding: .85rem .9rem; background: var(--cream); border-radius: 1rem 1rem 1rem .15rem; }
+.typing { align-self: flex-start; display: flex; align-items: center; gap: .3rem; margin-top: .55rem; padding: .85rem .9rem; background: var(--cream); border-radius: 1rem 1rem 1rem .15rem; }
 .typing i { width: .5rem; height: .5rem; border-radius: 50%; background: #8a5c20; animation: wait .9s infinite alternate; }
 .typing i:nth-child(2) { animation-delay: .3s; }
 .typing i:nth-child(3) { animation-delay: .6s; }
+.typing span:not(:empty) { margin-left: .4rem; color: #6b4a1c; font-size: .9rem; font-style: italic; line-height: 1; animation: surface .4s both; }
 .jump { position: absolute; left: 50%; bottom: .6rem; translate: -50% 0; min-height: 2.75rem; padding: .3rem 1.1rem; white-space: nowrap; color: #06201c; background: var(--ghost); border: 0; border-radius: 2rem; box-shadow: 0 3px 12px #000; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @keyframes surface { from { opacity: 0; } }

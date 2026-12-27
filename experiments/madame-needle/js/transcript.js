@@ -86,8 +86,14 @@ export class Transcript {
   set isTyping(isTyping) {
     this.#lookWhereWeAre();
     this.#typing.hidden = !isTyping;
+    this.#typing.querySelector('span').textContent = '';
     if (this.#isAtEnd) this.#goToEnd();
     this.#last = this.#measure();
+  }
+
+  /** What she is up to, beside the typing dots, when that takes a while. */
+  explainWait(text) {
+    this.#typing.querySelector('span').textContent = text;
   }
 
   clear() {

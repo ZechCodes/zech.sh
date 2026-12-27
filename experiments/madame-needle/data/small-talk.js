@@ -8,7 +8,7 @@ export const OPENINGS = [
   'Is it on? Oh, it is on. Hello, darling. Excuse the dust, I was asleep on my feet. Foot.',
 ];
 
-/** For messages that match nothing she knows, when they are questions, and when they are not. */
+/** For general knowledge, and for a second message in a row that she can make nothing of. */
 export const CONFUSED = {
   id: 'confused',
   question: [
@@ -26,6 +26,47 @@ export const CONFUSED = {
     'Hm. That went straight past me and into the ball. The ball looks thoughtful.',
   ],
 };
+
+/**
+ * For a message she can make nothing of. A fortune teller does not say "pardon?". She says something
+ * that nearly anybody would think was about them, and lets them decide what it meant. Read each one
+ * as the answer to a question, to a complaint and to a single word: it has to pass for all three.
+ * Still a cactus in an arcade, never a horoscope, and never a hint of illness, death, betrayal or
+ * danger. None of these are used while she is speaking plainly, or after.
+ */
+export const COLD = [
+  'You say that as if it were the whole story.',
+  'Part of you decided that a while ago. The rest is catching up.',
+  'Interesting. That is not the part you were going to tell me.',
+  'You said that lightly. The ball did not take it lightly. It has rolled over to look at you.',
+  'There it is. I had been waiting for you to get to that.',
+  'You have thought about that more than you let on. I can tell. I am mostly water, and it carries.',
+  'There are two ways to take that, darling, and I believe you meant both.',
+  'There was a little pause before you typed that. I heard the pause.',
+  'That looks small from out there. From in here I can see the back of it.',
+  'You would tell a friend that one way, and a cactus another. I think I got the better one.',
+  'I wondered when that would come up. The ball owes me a nickel.',
+  'Somebody who knows you well would nod at that. I am nodding. It may be the draft, but I mean it.',
+  'Yes. And on some days the opposite. I can see both from here.',
+  'That is more like you than you think. I have known you for minutes, and I am sure of it.',
+  'You were going to put that differently, and then you did not. I liked the first one too.',
+];
+
+/** For a message that may be a goodbye, and may not. No farewell, and nothing to keep them. */
+export const HALF_GOODBYE = [
+  'One foot out of the door, I see. The other one is more interesting.',
+  'Half of you is on the way somewhere. I can talk to the half that is still here.',
+  'The door and I both looked up when you said that. Neither of us is in a hurry.',
+];
+
+/** For a blank filled from an answer she was not sure of: their own detail, and nothing claimed about it. */
+export const DETAIL = [
+  '{it}. There is more to that than you are telling me.',
+  '{it}. You said it quickly. I noticed.',
+  '{it}. I saw it in the ball just before you said so. I always do, and I never manage to mention it in time.',
+  '{it}. And that is only the part with a name.',
+  '{it}. The ball went warm at that. It does not do it for everybody.',
+];
 
 export const LAUGH = [
   'You laughed! I am writing down the time.',
@@ -54,6 +95,14 @@ export const DISAGREED = [
 export const UNSURE_OF_NOTHING = [
   'Nobody does, darling. The ones who say they do are selling something. I am also selling something.',
   'That makes two of us, and one of us is a professional.',
+];
+/** For an answer she cannot place. The question stays open, so these ask for it another way. */
+export const ASK_AGAIN = [
+  'I lost that one behind the bowling. Once more, darling, in other words?',
+  'The ball fogged up halfway through. Say it another way?',
+  'I heard all the words, and then they sat down in the wrong order. Try me again?',
+  'Hm. Was that a yes, a no, or a sneeze? Once more for the cactus.',
+  'My good ear is on the other side of the pot. Again, a little plainer?',
 ];
 /** For a message with no words in it. */
 export const PICTURE = [
@@ -112,12 +161,29 @@ export const GOOD_NEWS = [
 /** For something new she has just learned, when the reply itself does not use it. */
 export const NOTED = {
   name: ['{name}. It suits you. I am saying that without being able to see you very well.', 'So it is {name}. Good. I had been calling you "coat".'],
-  pet: ['Wait. There is {pet}? And you were going to let me find out by accident?', '{pet}! Why did you not open with this?'],
-  person: ['I will be keeping an eye on {person}. I have only the two, but I will spare one.'],
+  pet: ['Wait. There is {pet}? And you were going to let me find out by accident?', '{pet}! Why did you not open with this?', 'There is more to {pet} than you are telling me.'],
+  person: ['I will be keeping an eye on {person}. I have only the two, but I will spare one.', 'You have a face you make when you talk about {person}. You are making it now.'],
   event: ['Hold on. {event}. I am putting it on the calendar. The calendar is from 1986, but the days are the same.'],
-  job: ['So you are {job}. I have never met one. I have met several who said they were.'],
-  place: ['{place}! I had a postcard from there once. It was for somebody else, but I read it.'],
-  thing: ['{thing}. I have made a note. I find it helps to know what people love. It is quicker than the ball.'],
+  job: ['So you are {job}. I have never met one. I have met several who said they were.', 'You are {job}, and there is a part of it nobody ever asks you about.'],
+  place: ['{place}! I had a postcard from there once. It was for somebody else, but I read it.', '{place}. Part of you is standing there now, I think. It says hello.'],
+  thing: ['{thing}. I have made a note. I find it helps to know what people love. It is quicker than the ball.', '{thing}. You lit up a little. So did the skee-ball, but it does that.'],
+};
+
+/** For "what's my name?": when she knows them and their pet, only one of the two, or neither. */
+export const REMEMBERED = {
+  BOTH: [
+    'You are {name}, and then there is {pet}. You see? I may be full of water, but I listen.',
+    '{name}. And {pet}. I said them both to the ball twice, so that one of us would keep them.',
+  ],
+  ONE: [
+    '{name}. I wrote it on the inside of the glass. From your side it is backwards.',
+    'You are {name}. I have forgotten whole decades, darling, but I kept that.',
+    'I have {pet} written down, and underlined. Your own name never made it through the glass.',
+  ],
+  NOTHING: [
+    'If you told me, the bowling was louder. I have you down as "coat".',
+    'I remember your face. It is the only thing I was given to work with.',
+  ],
 };
 
 /** Something to say on a turn when she asks nothing, so that it is not always the visitor's move. */
@@ -144,3 +210,6 @@ export const CARD_PRINTED = [
   'Do not blame me for the wording. I only do the shawl.',
   'I would not take that to a lawyer, but I would put it on a fridge.',
 ];
+
+// Shown beside the typing dots while Needle fills in a blank.
+export const PONDERING = ['rubbing the ball', 'squinting at the ball', 'asking the ball to repeat that', 'writing that on a napkin', 'looking that up in the smoke'];
