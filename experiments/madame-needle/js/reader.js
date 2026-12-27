@@ -125,12 +125,14 @@ function readBranch(scores) {
  */
 export function readSubject(scores, current, leaving = 0) {
   const ranked = rank(scores);
-  const about = ranked.find(({ label }) => !label.startsWith('~'));
-  if (leaving >= LEAVING_SCORE) return { move: 'bye', topic: null, certainty: 'clear', strength: leaving, about: about.label, score: about.score };
-  const moveOf = (label) => (label.startsWith('~') ? label.slice(1) : SAME_AS[label] ?? null);
   const [best] = ranked;
+  // Asking for the card of one subject is about that subject: "~fortune:newyear".
+  const [, asked] = best.label.split(':');
+  const about = asked ? { label: asked, score: best.score } : ranked.find(({ label }) => !label.startsWith('~'));
+  if (leaving >= LEAVING_SCORE) return { move: 'bye', topic: null, certainty: 'clear', strength: leaving, about: about.label, score: about.score };
+  const moveOf = (label) => (label.startsWith('~') ? label.slice(1).split(':')[0] : SAME_AS[label] ?? null);
   const move = moveOf(best.label);
-  const rival = ranked.find(({ label }) => label !== best.label && (!move || moveOf(label) !== move));
+  const rival = ranked.find(({ label }) => label !== best.label && label !== asked && (!move || moveOf(label) !== move));
   const result = { move, topic: move ? null : best.label, certainty: certaintyOf(move !== 'bye' && best.score >= SUBJECT_SCORE, best.score - rival.score, CLEAR_SUBJECT), strength: best.score, about: about.label, score: about.score };
   if (current && (result.certainty === 'none' || move === 'scrap') && scores[current] + STAYING >= Math.max(SUBJECT_SCORE, move === 'scrap' ? best.score + STAYING : best.score)) {
     return { ...result, move: null, topic: current, certainty: 'weak' };
