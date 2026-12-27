@@ -159,7 +159,7 @@
   <section class="tray" id="tray" aria-label="Your conversation">
     <div class="talk" id="talk" tabindex="0" role="group" aria-label="Everything said so far">
       <div class="log" id="log" role="log" aria-live="polite" aria-relevant="additions"></div>
-      <p class="typing" id="typing" aria-hidden="true" hidden><i></i><i></i><i></i></p>
+      <p class="typing" id="typing" aria-hidden="true" hidden><i></i><i></i><i></i><span></span></p>
     </div>
     <button type="button" class="jump" id="jump" hidden>She said something ↓</button>
   </section>
@@ -185,7 +185,8 @@
 <dialog id="about" aria-labelledby="about-title">
   <h2 id="about-title">What’s in the box</h2>
   <p>Madame Needle runs on <a href="https://cactuscompute.com/needle" rel="noreferrer">Needle 3</a>, a very small language model by Cactus Compute. It runs inside this tab. What you type is never sent anywhere or saved.</p>
-  <p>Needle can’t write conversation, so everything Madame Needle says was written in advance. The model works out what your message is about. Ordinary code keeps track of what she asked, how you answered and what you told her, and picks what she says next. When nothing fits, she admits it, in her way.</p>
+  <p>Needle can’t write conversation, so every line Madame Needle says was written in advance, as a tree of questions and answers. Needle finds the way through it: it compares your message with example replies to choose a branch, and picks out words of yours, like a pet’s name, to put in her next line.</p>
+  <p>Ordinary code checks that you really typed those words, remembers what you told her and chooses what she asks next. A few serious subjects never go to the model. Needle is small and often guesses wrong. When it isn’t sure, she says so, in her way.</p>
   <p>Ask her about the future and she prints you a card. She keeps no notes: start over, or close the tab, and she has forgotten you.</p>
   <p>The whispers are different. They are the model’s own reasoning about your message, word for word. Nobody wrote them, and nobody can explain them.</p>
   <p>The model is downloaded once from <a href="https://huggingface.co/Cactus-Compute/needle3" rel="noreferrer">Hugging Face</a> and kept in your browser’s storage for this site.</p>

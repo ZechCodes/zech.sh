@@ -3,7 +3,7 @@
 
 // She does not ask a question on more turns in a row than this, unless one leads to the next.
 const MAX_STREAK = 2;
-const MAX_CHAIN = 3;
+const MAX_CHAIN = 4;
 const ASK_AGAIN = 0.75;
 // How old something must be before she returns to it, and how long she waits before another.
 const RIPE_AFTER = 4;
@@ -15,7 +15,7 @@ const TENDER_TOPICS = new Set(['pets', 'family', 'love', 'ghosts', 'meaning', 'j
 export const HEAVY_TOPICS = new Set(['sad', 'stress', 'angry']);
 
 export class Prompter {
-  #questions;
+  #tree;
   #callbacks;
   #memory;
   #random;
@@ -27,8 +27,8 @@ export class Prompter {
   #lastRecall = 0;
   #isTender = false;
 
-  constructor({ questions, callbacks, memory, random }) {
-    this.#questions = questions;
+  constructor({ tree, callbacks, memory, random }) {
+    this.#tree = tree;
     this.#callbacks = callbacks;
     this.#memory = memory;
     this.#random = random;
@@ -78,13 +78,13 @@ export class Prompter {
     const following = then && this.#find(then);
     if (following && (following.ask === '' || this.#streak < MAX_CHAIN)) return this.#ask(following);
     if (!isStuck && (this.#streak >= MAX_STREAK || (this.#streak > 0 && this.#random() >= ASK_AGAIN))) return null;
-    const askable = this.#questions.filter((question) => !question.chained && (isPrompted || !question.prompted) && this.#isAskable(question));
+    const askable = this.#tree.filter((question) => !question.chained && (isPrompted || !question.prompted) && this.#isAskable(question));
     const onTopic = askable.filter((question) => question.topic === topic);
     const general = askable.filter((question) => !question.topic || question.anytime);
     const pool = [
       onTopic.filter(({ learns }) => learns), // "What is your cat called?" before anything else about the cat
       onTopic,
-      ...(isTerse ? [general.filter(({ yes }) => yes)] : []),
+      ...(isTerse ? [general.filter(({ branches }) => branches.some(({ id }) => id === 'yes'))] : []),
       general,
     ].find((questions) => questions.length > 0);
     return pool ? this.#ask(this.#choose(pool)) : null;
@@ -97,13 +97,15 @@ export class Prompter {
   }
 
   #find(id) {
-    return this.#questions.find((question) => question.id === id && this.#isAskable(question));
+    return this.#tree.find((question) => question.id === id && this.#isAskable(question));
   }
 
   #isAskable({ id, ask, learns, unless, spooky, topic, early, after = 0 }) {
     if (this.#asked.has(id) || this.#turn < after || (early && this.#turn > 3)) return false;
     if (this.#isTender && (spooky || TENDER_TOPICS.has(topic))) return false;
     if (unless && this.#memory.recall(unless)) return false;
+    // They told her, but not in words she could keep.
+    if (learns && this.#learnedOn.has(learns) && !this.#memory.recall(learns)) return false;
     // "Your cat" is known, but not by name.
     if (learns && this.#memory.recall(learns) && !(learns === 'pet' && this.#memory.recall('pet').startsWith('your '))) return false;
     return this.#memory.fill(ask) !== null;

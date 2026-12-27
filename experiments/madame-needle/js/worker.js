@@ -1,6 +1,6 @@
 // Runs Needle off the main thread, so the cabinet keeps moving while she thinks.
 //
-// This is a classic worker because the vendored engine only defines a global. In: {id, job, text}.
+// This is a classic worker because the vendored engine only defines a global. In: {id, job, input}.
 // Out: {id, value} or {id, error}, plus {progress: [loaded, total]} during the `load` job.
 /* global createCactus */
 importScripts('../vendor/cactus/cactus.js');
@@ -26,15 +26,16 @@ const jobs = {
     engine = new Engine(cactus, weights);
   },
   embed: (text) => engine.embed(text),
+  fill: ({ text, tool }) => engine.fill(text, tool),
   whisper: (text) => engine.reason(text),
 };
 
 // One job at a time, in order.
 let queue = Promise.resolve();
-onmessage = ({ data: { id, job, text } }) => {
+onmessage = ({ data: { id, job, input } }) => {
   queue = queue.then(async () => {
     try {
-      postMessage({ id, value: await jobs[job](text) });
+      postMessage({ id, value: await jobs[job](input) });
     } catch (error) {
       postMessage({ id, error: { code: error.code ?? 'engine', message: String(error.message ?? error) } });
     }

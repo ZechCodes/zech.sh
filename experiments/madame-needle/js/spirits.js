@@ -1,7 +1,7 @@
 // The page's side of the inference worker.
 import { LoadError } from './weights.js';
 
-const TIME_LIMITS = { embed: 30_000, whisper: 45_000 };
+const TIME_LIMITS = { embed: 30_000, fill: 45_000, whisper: 45_000 };
 
 export class Spirits {
   #createWorker;
@@ -26,6 +26,12 @@ export class Spirits {
   async embed(text) {
     await this.load();
     return this.#ask('embed', text);
+  }
+
+  /** The arguments Needle would call a tool with, for this message, or null if it would not. */
+  async fill(text, tool) {
+    await this.load();
+    return this.#ask('fill', { text, tool });
   }
 
   /** Needle's own reasoning about the message, or '' if it had none. */
@@ -58,14 +64,14 @@ export class Spirits {
     return job?.resolve(value);
   }
 
-  #ask(job, text) {
+  #ask(job, input) {
     return new Promise((resolve, reject) => {
       const id = this.#nextId;
       this.#nextId += 1;
       const limit = TIME_LIMITS[job];
       const timer = limit && setTimeout(() => this.#fail(new LoadError('engine', `${job} took too long`)), limit);
       this.#waiting.set(id, { resolve, reject, timer });
-      this.#worker.postMessage({ id, job, text });
+      this.#worker.postMessage({ id, job, input });
     });
   }
 

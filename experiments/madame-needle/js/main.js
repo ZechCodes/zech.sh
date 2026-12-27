@@ -1,5 +1,6 @@
 // Connects the visitor, the visit, the model and the cabinet.
 import * as data from '../data/index.js';
+import { fillBlank } from './blanks.js';
 import { isCrisis } from './crisis.js';
 import { Matcher, normalise } from './matcher.js';
 import { Conversation } from './conversation.js';
@@ -44,6 +45,7 @@ const spirits = new Spirits();
 let matcher;
 let visit;
 let pokes = 0;
+let ponderings = 0;
 
 const transcript = new Transcript({ scroller: $('talk'), log: $('log'), typing: $('typing'), jump: $('jump') });
 const speech = new Speech(transcript, ({ card }) => {
@@ -197,11 +199,22 @@ async function answer(said) {
   const normalised = normalise(said.text);
   const embedding = normalised ? await spirits.embed(normalised) : null;
   if (inbox[0] !== said) return; // interrupted
-  const { kind, messages, canWhisper } = visit.answer(said.text, embedding);
+  const reading = visit.read(said.text, embedding);
+  const value = reading.wants && await fill(reading.wants, said.text);
+  if (inbox[0] !== said) return;
+  const { kind, messages, canWhisper } = visit.answer(reading, value);
   stage.setMood(kind === 'gentle' ? 'serious' : 'thinking');
   const whispering = canWhisper ? listenFor(said) : null;
   await speech.say(messages);
   if (whispering) passOn(await whispering, said);
+}
+
+/** Has Needle read something out of the message. That takes a moment, so say what she is doing. */
+async function fill(blank, text) {
+  transcript.explainWait(data.PONDERING[ponderings % data.PONDERING.length]);
+  ponderings += 1;
+  const { value } = await fillBlank(blank, text, (message, tool) => spirits.fill(message, tool));
+  return value;
 }
 
 /** The crisis lines, at once. */
